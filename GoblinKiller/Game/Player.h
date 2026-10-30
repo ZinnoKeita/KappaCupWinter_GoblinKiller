@@ -14,6 +14,10 @@ public:
 
 	void Render(RenderContext& rc)override;
 
+	void TakeDamage(int damage);
+	bool IsDown()const { return m_hp <= 0; }
+	int GetHp()const { return m_hp; }
+
 private:
 	void Look();
 	void Move();
@@ -27,6 +31,11 @@ private:
 	void UpdateReload();
 	void StartReload();
 	void UpdateAmmoText();
+
+	void UpdateDash();//ダッシュの更新
+	void UpdateHpUI();//体力バーの更新
+
+	void InitHpUI();
 
 private:
 	CharacterController m_charaCon;//キャラコン
@@ -51,5 +60,21 @@ private:
 	bool m_isReloading = false;//リロード中かの判定
 	float m_reloadTimer = 0.0f;//リロードの残り時間
 	FontRender m_ammoText;//弾数の表示
+
+	int m_hp = 100;
+	float m_invincibleTimer = 0.0f;
+	float m_flashAlpha = 0.0f;
+
+	bool m_isDashing = false;//ダッシュ中かの判定
+	float m_dashTimer = 0.0f;//ダッシュの残り時間
+	float m_dashCooldown = 0.0f;//ダッシュCD
+	Vector3 m_dashDir = Vector3::AxisZ;//ダッシュ方向
+
+	SpriteRender m_hpBarBack;
+	SpriteRender m_hpBar;
+	SpriteRender m_dashBar;
+	SpriteRender m_damageFlash;
+	FontRender m_hpText;
+	FontRender m_gameOverText;
 };
 

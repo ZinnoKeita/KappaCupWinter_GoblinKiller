@@ -80,6 +80,23 @@ namespace {
 		outY = y / length * rate;
 		return true;
 	}
+
+	//プレイヤー体力
+	const int PLAYER_MAX_HP = 100;
+	const float DAMAGE_INVINCIBLE_TIME = 5.0f;//ダメージ後の無敵時間
+
+	//ダッシュ
+	const float DASH_SPEED = 1500.0f;//ダッシュ中の速さ
+	const float DASH_TIME = 0.15f;//ダッシュが続く時間
+	const float DASH_COOLDOWN = 1.0f;//ダッシュのCD
+
+	//UIの位置と大きさ
+	const float HP_BAR_LEFT_X = -600.0f;
+	const float HP_BAR_Y = -290.0f;
+	const float HP_BAR_W = 300.0f;
+	const float HP_BAR_H = 20.0f;
+	const float DASH_BAR_Y = -320.0f;
+	const float DASH_BAR_H = 10.0f;
 }
 
 
@@ -94,6 +111,10 @@ bool Player::Start() {
 	//近いものが見切れないように近平面を小さくする
 	g_camera3D->SetNear(1.0f);
 	g_camera3D->SetFar(10000.0f);
+
+	//初期体力の代入
+	m_hp = PLAYER_MAX_HP;
+	InitHpUI();
 
 
 	//Gun
@@ -119,12 +140,54 @@ bool Player::Start() {
 	m_ammoText.SetPosition(300.0f, -340.0f, 0.0f);//武器名の下
 	UpdateAmmoText();
 
+	
+
+
 	return true;
 }
 
+
 void Player::Update() {
+
+	
+
+
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	if (m_invincibleTimer > 0.0f) {
+		m_invincibleTimer -= dt;
+	}
+	if (m_flashAlpha > 0.0f) {
+		m_flashAlpha -= dt * 1.5f;//だんだん消えていく
+		if (m_flashAlpha < 0.0f) {
+			m_flashAlpha = 0.0f;
+		}
+	}
+
+	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, m_flashAlpha));
+	m_damageFlash.Update();
+
+	m_bulletManager.Update();
+	//体力が０ならここから先はなし
+	if (IsDown()) {
+		return;
+	}
+
+	if (g_pad[0]->IsTrigger(enButtonY)) {
+		TakeDamage(20);
+	}
+
 	//順番が大事:向きを決める->その向きで移動->最後にカメラへ反映
 	Look();
+	UpdateDash();
+
+	float dashRate = 1.0f - m_dashCooldown / DASH_COOLDOWN;
+	if (dashRate < 0.0f) {
+		dashRate = 0.0f;
+	}
+	m_dashBar.SetScale(Vector3(dashRate, 1.0f, 1.0f));
+	m_dashBar.Update();
+
 	Move();
 	UpdateCamera();
 
@@ -132,11 +195,8 @@ void Player::Update() {
 	UpdateReload();
 
 	//Gun
-	float dt = g_gameTime->GetFrameDeltaTime();
 	m_fireTimer -= dt;
 	m_hitTimer -= dt;
-
-	
 
 	//右トリガーを押している間、一定間隔で撃つ
 	if (g_pad[0]->IsPress(enButtonRB2) && m_fireTimer <= 0.0f && !m_isReloading) {
@@ -160,7 +220,6 @@ void Player::Update() {
 	}
 
 
-	m_bulletManager.Update();
 
 }
 
@@ -191,19 +250,25 @@ void Player::Look() {
 void Player::Move() {
 	float dt = g_gameTime->GetFrameDeltaTime();
 
-	//移動には「水平方向の向き」だけを使う（上を向いても空には飛ばない）
-	Vector3 forward(sinf(m_yaw), 0.0f, cosf(m_yaw));
-	Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
+	if (m_isDashing) {
+		m_moveSpeed.x = m_dashDir.x * DASH_SPEED;
+		m_moveSpeed.z = m_dashDir.z * DASH_SPEED;
+	}
+	else {
+		//移動には「水平方向の向き」だけを使う（上を向いても空には飛ばない）
+		Vector3 forward(sinf(m_yaw), 0.0f, cosf(m_yaw));
+		Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
 
-	float stickX = g_pad[0]->GetLStickXF();
-	float stickY = g_pad[0]->GetLStickYF();
+		float stickX = g_pad[0]->GetLStickXF();
+		float stickY = g_pad[0]->GetLStickYF();
 
-	//水平方向の速度(Yは重力用に残しておく)
-	Vector3 horizontal = forward * (stickY * MOVE_SPEED) + right * (stickX * MOVE_SPEED);
+		//水平方向の速度(Yは重力用に残しておく)
+		Vector3 horizontal = forward * (stickY * MOVE_SPEED) + right * (stickX * MOVE_SPEED);
 
-	m_moveSpeed.x = horizontal.x;
-	m_moveSpeed.z = horizontal.z;
-
+		m_moveSpeed.x = horizontal.x;
+		m_moveSpeed.z = horizontal.z;
+	}
+	
 	//重力
 	if (m_charaCon.IsOnGround()) {
 		m_moveSpeed.y = 0.0f;
@@ -354,14 +419,128 @@ void Player::UpdateAmmoText() {
 	m_ammoText.SetText(text);
 }
 
+void Player::InitHpUI() {
+	//体力バー
+	m_hpBarBack.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
+	m_hpBarBack.SetPivot(Vector2(0.0f, 0.5f));//左端を基準にする
+	m_hpBarBack.SetPosition(Vector3(HP_BAR_LEFT_X, HP_BAR_Y, 0.0f));
+	m_hpBarBack.SetMulColor(Vector4(0.2f, 0.2f, 0.2f, 1.0f));//色の設定
+	m_hpBarBack.Update();
+
+	m_hpBar.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
+	m_hpBar.SetPivot(Vector2(0.0f, 0.5f));
+	m_hpBar.SetPosition(Vector3(HP_BAR_LEFT_X, HP_BAR_Y, 0.0f));
+	m_hpBar.SetMulColor(Vector4(0.2f, 0.9f, 0.3f, 1.0f));
+	m_hpBar.Update();
+
+	m_dashBar.Init("Assets/sprite/hpbar.dds", HP_BAR_W, DASH_BAR_H);
+	m_dashBar.SetPivot(Vector2(0.0f, 0.5f));
+	m_dashBar.SetPosition(Vector3(HP_BAR_LEFT_X, DASH_BAR_H, 0.0f));
+	m_dashBar.SetMulColor(Vector4(0.3f, 0.7f, 1.0f, 1.0f));
+	m_dashBar.Update();
+
+	m_hpText.SetPosition(HP_BAR_LEFT_X, HP_BAR_Y + 30.0f, 0.0f);
+	m_hpText.SetPivot(0.0f, 0.5f);
+
+	m_damageFlash.Init("Assets/sprite/hpbar.dds", 1920.0f, 1080.0f);
+	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, 0.0f));
+	m_damageFlash.Update();
+
+	m_gameOverText.SetText(L"GAME OVER");
+	m_gameOverText.SetPosition(0.0f, 50.0f, 0.0f);
+	m_gameOverText.SetScale(2.0f);
+	m_gameOverText.SetColor(1.0f, 0.1f, 0.1f, 1.0f);
+
+	UpdateHpUI();
+}
+
+void Player::UpdateDash() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	//CDを減らす
+	if (m_dashCooldown > 0.0f) {
+		m_dashCooldown -= dt;
+	}
+
+	//ダッシュ中：時間がたったら終わる
+	if (m_isDashing) {
+		m_dashTimer -= dt;
+		if (m_dashTimer <= 0.0f) {
+			m_isDashing = false;
+		}
+		return;
+	}
+
+	//ダッシュの開始
+	if (g_pad[0]->IsTrigger(enButtonB) && m_dashCooldown <= 0.0f) {
+		Vector3 forward(sinf(m_yaw), 0.0f, cosf(m_yaw));
+		Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
+
+		//左スティックの方向へダッシュする
+		Vector3 dir = forward * g_pad[0]->GetLStickYF() + right * g_pad[0]->GetLStickXF();
+		if (dir.LengthSq() < 0.0001f) {
+			dir = forward;//スティックを倒してなければ正面に
+		}
+		dir.Normalize();
+
+		m_dashDir = dir;
+		m_isDashing = true;
+		m_dashTimer = DASH_TIME;
+		m_dashCooldown = DASH_COOLDOWN;
+	}
+}
+
+void Player::TakeDamage(int damage) {
+	if (IsDown()) {
+		return;
+	}
+
+	//ダッシュ中と。ダメージ直後の無敵時間
+	if (m_isDashing || m_invincibleTimer > 0.0f) {
+		return;
+	}
+
+	m_hp -= damage;
+	if (m_hp < 0) {
+		m_hp = 0;
+	}
+
+	m_invincibleTimer = DAMAGE_INVINCIBLE_TIME;
+	m_flashAlpha = 0.6f;
+	UpdateHpUI();
+}
+
+void Player::UpdateHpUI() {
+	//体力の割合に合わせて、barを縮める
+	float rate = static_cast<float>(m_hp) / static_cast<float>(PLAYER_MAX_HP);
+	m_hpBar.SetScale(Vector3(rate, 1.0f, 1.0f));
+	m_hpBar.Update();
+
+	wchar_t text[32];
+	swprintf_s(text, L"HP%d/%d", m_hp, PLAYER_MAX_HP);
+	m_hpText.SetText(text);
+}
 
 
 void Player::Render(RenderContext& rc) {
+	m_damageFlash.Draw(rc);
 	m_crosshair.Draw(rc);
 	m_weaponText.Draw(rc);
+	m_ammoText.Draw(rc);
 	if (m_hitTimer > 0.0f) {
 		m_hitText.Draw(rc);
 	}
+
+	//体力とダッシュ
+	m_hpBarBack.Draw(rc);
+	m_hpBar.Draw(rc);
+	m_dashBar.Draw(rc);
+	m_hpText.Draw(rc);
+
+	if (IsDown()) {
+		m_gameOverText.Draw(rc);
+	}
+
 	m_bulletManager.Render(rc);
-	m_ammoText.Draw(rc);
+	
 }
