@@ -2,7 +2,7 @@
 #include "BulletManager.h"
 
 namespace {
-	const float BULLET_SPEED = 5000.0f;//弾の速さ（1秒当たり）
+	const float BULLET_SPEED = 10000.0f;//弾の速さ（1秒当たり）
 	const float BULLET_SCALE = 0.3;//弾の大きさ（モデルに合わせて調整）
 }
 

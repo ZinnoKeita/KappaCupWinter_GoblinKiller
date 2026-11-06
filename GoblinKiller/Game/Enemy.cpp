@@ -1,0 +1,107 @@
+#include "stdafx.h"
+#include "Enemy.h"
+#include "Player.h"
+
+bool Enemy::Start() {
+	InitStatus();
+	m_hp = m_maxHp;
+
+	m_modelRender.Init(m_modelPath);
+	m_modelRender.SetScale(m_modelScale);
+	m_modelRender.SetPosition(m_position);
+	m_modelRender.Update();
+
+	m_player = FindGO<Player>("player");
+
+	Deactivate();
+	return true;
+
+}
+
+void Enemy::Update() {
+	UpdateAI();
+
+	m_modelRender.SetPosition(m_position);
+	m_modelRender.SetRotation(m_rotation);
+	m_modelRender.Update();
+}
+
+void Enemy::Render(RenderContext& rc) {
+	m_modelRender.Draw(rc);
+}
+
+void Enemy::TakeDamage(int damage, float partRate) {
+	if (IsDefeated()) {
+		return;
+	}
+	float rate = m_damageRate * partRate;
+	int finalDamage = static_cast<int>(damage * rate + 0.5f);
+	if (rate > 0.0f && finalDamage < 1) {
+		finalDamage = 1;
+	}
+
+	m_hp -= finalDamage;
+	if (m_hp <= 0) {
+		m_hp = 0;
+		Despawn();
+	}
+}
+
+bool Enemy::IntersectRay(const Vector3& origin, const Vector3& dir,
+	float& dist, float& partRate)const {
+	Vector3 center = m_position;
+	center.y += m_boxCenterHeight;
+
+	float o[3] = { origin.x,origin.y,origin.z };
+	float d[3] = { dir.x,dir.y,dir.z };
+	float mn[3] = { center.x - m_boxHalfSize.x,center.y - m_boxHalfSize.y,center.z - m_boxHalfSize.z };
+	float mx[3] = { center.x + m_boxHalfSize.x,center.y + m_boxHalfSize.y,center.z + m_boxHalfSize.z };
+
+	float tMin = 0.0f;
+	float tMax = 1000000.0f;
+
+	for (int i = 0;i < 3;i++) {
+		if (fabsf(d[i]) < 0.0001f) {
+			if (o[i]<mn[i] || o[i]>mx[i]) {
+				return false;
+			}
+		}
+		else {
+			float t1 = (mn[i] - o[i]) / d[i];
+			float t2 = (mx[i] - o[i]) / d[i];
+			if (t1 > t2) {
+				float tmp = t1;
+				t1 = t2;
+				t2 = tmp;
+			}
+			if (t1 > tMin) { tMin = t1; }
+			if (t2 < tMax) { tMax = t2; }
+			if (tMin > tMax) {
+				return false;
+			}
+		}
+	}
+
+	dist = tMin;
+	partRate = 1.0f;
+	return true;
+
+}
+
+void Enemy::Spawn(const Vector3& pos) {
+
+	m_position = pos;
+	m_hp = m_maxHp;
+
+	OnSpawn();
+	
+	m_modelRender.SetPosition(m_position);
+	m_modelRender.Update();
+
+	Activate();
+
+}
+
+void Enemy::Despawn() {
+	Deactivate();
+}

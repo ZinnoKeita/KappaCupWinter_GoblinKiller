@@ -3,6 +3,7 @@
 #include "Level3DRender/LevelRender.h"
 
 class Player;
+class EnemyManager;
 
 class Game : public IGameObject
 {
@@ -13,11 +14,12 @@ public:
 	bool Start()override;
 	void Update()override;
 
-	void Render(RenderContext& rc);
+	void Render(RenderContext& rc)override;
 
 
 private:
 	Player* m_player = nullptr;
+	EnemyManager* m_enemyManager = nullptr;
 
 	ModelRender m_stageRender;
 	PhysicsStaticObject m_stagePhysics;

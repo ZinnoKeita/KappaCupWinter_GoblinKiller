@@ -1,19 +1,19 @@
 #include "stdafx.h"
 #include "Player.h"
-#include "Target.h"
+#include "Enemy.h"
 
 namespace {
 	//Playerの動き
 	const float EYE_HEIGHT = 160.0f;//目の高さ
 	const float MOVE_SPEED = 250.0f;//移動速度
-	const float LOOK_SPEED = 2.5f;//視点の回転速度
+	const float LOOK_SPEED = 5.0f;//視点の回転速度
 	const float GRAVITY = 980.0f;//重力
 	const float PITCH_LIMIT = 80.0f;//上下に向ける最大角度
 
 	//射撃に関して
-	const float FIRE_INTERVAL = 0.15f;//射撃間隔（秒）
+	//const float FIRE_INTERVAL = 0.15f;//射撃間隔（秒）
 	const float FIRE_RANGE = 5000.0f;//射程
-	const int FIRE_DAMAGE = 25;//1発のダメージ
+	//const int FIRE_DAMAGE = 25;//1発のダメージ
 	const float RAY_OFFSET = 30.0f;//自分の当たり判定を避けるため、レイを少し前から始める
 
 	struct WeaponData {
@@ -24,19 +24,37 @@ namespace {
 		float spread;//弾のばらつき
 		int magazine;//マガジンの大きさ
 		float reloadTime;//リロード時間（秒）
+		float range;//射程
 	};
 
 	const int WEAPON_NUM = 3;
 	const WeaponData WEAPONS[WEAPON_NUM] = {
-		{L"RIFLE",0.10f,10,1,0.01f,30,1.5f},
-		{L"SHOTGUN",0.80f,8,8,0.08f,6,2.5f},
-		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f},
+		{L"RIFLE",0.10f,10,1,0.01f,30,1.5f,2500.0f},
+		{L"SHOTGUN",0.80f,8,8,0.08f,6,2.5f,1250.0f},
+		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f,8000.0f},
 	};
 
 	//-1.0~1.0のランダムな値
 	float RandomSigned() {
 		return(static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f;
 	}
+
+
+	//銃のモデル
+	const float GUN_OFFSET_RIGHT = 20.0f;//視線から見て右へのずれ
+	const float GUN_OFFSET_UP = -25.0f;//視線から見て下へのずれ
+	const float GUN_OFFSET_FORWARD = 50.0f;//視線から見て前へのずれ
+	const float GUN_SCALE = 2.5f;//銃の大きさ
+	const float GUN_MODEL_YAW_DEG = -90.0f;//モデルの向きの修正
+	const float GUN_RECOIL_DISTANCE = 8.0f;
+	const float GUN_RECOIL_RECOVER = 12.0f;
+
+	//武器ごとの銃のモデル
+	const char* GUN_MODEL_PATHS[3] = {
+		"Assets/modelData/ak4.tkm",
+		"Assets/modelData/shotgun.tkm",
+		"Assets/modelData/suna2.tkm",
+	};
 
 
 	//視点操作の調整
@@ -83,7 +101,7 @@ namespace {
 
 	//プレイヤー体力
 	const int PLAYER_MAX_HP = 100;
-	const float DAMAGE_INVINCIBLE_TIME = 5.0f;//ダメージ後の無敵時間
+	const float DAMAGE_INVINCIBLE_TIME = 3.0f;//ダメージ後の無敵時間
 
 	//ダッシュ
 	const float DASH_SPEED = 1500.0f;//ダッシュ中の速さ
@@ -131,6 +149,8 @@ bool Player::Start() {
 	m_weaponText.SetPosition(300.0f, -300.0f, 0.0f);
 
 	m_bulletManager.Init();
+
+	InitGunModel();
 
 	//すべての武器をマガジン満タンで始める
 	for (int i = 0;i < WEAPON_NUM;i++) {
@@ -191,6 +211,8 @@ void Player::Update() {
 	Move();
 	UpdateCamera();
 
+	UpdateGunModel();
+
 	ChangeWeapon();
 	UpdateReload();
 
@@ -202,6 +224,7 @@ void Player::Update() {
 	if (g_pad[0]->IsPress(enButtonRB2) && m_fireTimer <= 0.0f && !m_isReloading) {
 		if (m_ammo[m_weaponNo] > 0) {
 			Fire();
+			m_recoil = 1.0f;
 			m_ammo[m_weaponNo]--;//１発消費
 			m_fireTimer = WEAPONS[m_weaponNo].fireInterval;
 			UpdateAmmoText();
@@ -315,27 +338,31 @@ void Player::Fire() {
 
 void Player::FireRay(const Vector3& dir) {
 	//１．壁・床までの距離を調べる
-	float wallDist = FIRE_RANGE;
+	float wallDist = WEAPONS[m_weaponNo].range;
 	Vector3 rayStart = m_eyePos + dir * RAY_OFFSET;
-	Vector3 rayEnd = m_eyePos + dir * FIRE_RANGE;
+	Vector3 rayEnd = m_eyePos + dir * wallDist;
 	Vector3 hitPos;
 	if (PhysicsWorld::GetInstance()->RayTest(rayStart, rayEnd, hitPos)) {
 		wallDist = (hitPos - m_eyePos).Length();
 	}
 
 	//２．的の中で、一番近くて、壁より手前の物を探す
-	Target* nearest = nullptr;
+	Enemy* nearest = nullptr;
 	float nearestDist = wallDist;
+	float nearestPartRate = 1.0f;
 
-	QueryGOs<Target>("target", [&](Target* target) {
-		if (target == nullptr || target->IsDead()) {
+	QueryGOs<Enemy>("enemy", [&](Enemy* enemy) {
+		if (enemy == nullptr || enemy->IsDead()||enemy->IsDefeated()|| !enemy->IsActive()) {
 			return true;//次へ
 		}
 		float dist = 0.0f;
-		if (target->IntersectRay(m_eyePos, dir, dist) && dist < nearestDist) {
+		float partRate = 1.0f;
+		if (enemy->IntersectRay(m_eyePos, dir, dist, partRate) && dist < nearestDist) {
 			nearestDist = dist;
-			nearest = target;
+			nearestPartRate = partRate;
+			nearest = enemy;
 		}
+		
 		return true;
 		});
 
@@ -343,7 +370,7 @@ void Player::FireRay(const Vector3& dir) {
 	if (nearest != nullptr) {
 		//nearest->TakeDamage(FIRE_DAMAGE);
 
-		nearest->TakeDamage(WEAPONS[m_weaponNo].damage);
+		nearest->TakeDamage(WEAPONS[m_weaponNo].damage,nearestPartRate);
 		m_hitTimer = 0.2f;
 	}
 
@@ -435,7 +462,7 @@ void Player::InitHpUI() {
 
 	m_dashBar.Init("Assets/sprite/hpbar.dds", HP_BAR_W, DASH_BAR_H);
 	m_dashBar.SetPivot(Vector2(0.0f, 0.5f));
-	m_dashBar.SetPosition(Vector3(HP_BAR_LEFT_X, DASH_BAR_H, 0.0f));
+	m_dashBar.SetPosition(Vector3(HP_BAR_LEFT_X, DASH_BAR_Y, 0.0f));
 	m_dashBar.SetMulColor(Vector4(0.3f, 0.7f, 1.0f, 1.0f));
 	m_dashBar.Update();
 
@@ -521,6 +548,48 @@ void Player::UpdateHpUI() {
 	m_hpText.SetText(text);
 }
 
+void Player::InitGunModel() {
+	for (int i = 0;i < 3;i++) {
+		m_gunModel[i].Init(GUN_MODEL_PATHS[i]);
+		m_gunModel[i].SetShadowCasterFlag(false);
+		m_gunModel[i].SetScale(GUN_SCALE, GUN_SCALE, GUN_SCALE);
+	}
+}
+
+void Player::UpdateGunModel() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	m_recoil -= GUN_RECOIL_RECOVER * dt;
+	if (m_recoil < 0.0f) {
+		m_recoil = 0.0f;
+	}
+
+	Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
+	Vector3 up(-sinf(m_pitch) * sinf(m_yaw), cosf(m_pitch), -sinf(m_pitch) * cosf(m_yaw));
+
+	float forwardOffset = GUN_OFFSET_FORWARD - m_recoil * GUN_RECOIL_DISTANCE;
+	Vector3 gunPos = m_eyePos
+		+ right * GUN_OFFSET_RIGHT
+		+ up * GUN_OFFSET_UP
+		+ m_lookDir * forwardOffset;
+
+	Quaternion qYaw;
+	qYaw.SetRotationY(m_yaw);
+	Quaternion qPitch;
+	qPitch.SetRotationX(-m_pitch);
+	Quaternion qModel;
+	qModel.SetRotationY(Math::DegToRad(GUN_MODEL_YAW_DEG));
+
+	Quaternion qRot;
+	qRot.Multiply(qModel, qPitch);
+	qRot.Multiply(qRot, qYaw);
+
+	m_gunModel[m_weaponNo].SetPosition(gunPos);
+	m_gunModel[m_weaponNo].SetRotation(qRot);
+	m_gunModel[m_weaponNo].Update();
+
+}
+
 
 void Player::Render(RenderContext& rc) {
 	m_damageFlash.Draw(rc);
@@ -542,5 +611,9 @@ void Player::Render(RenderContext& rc) {
 	}
 
 	m_bulletManager.Render(rc);
+
+	if (!IsDown()) {
+		m_gunModel[m_weaponNo].Draw(rc);
+	}
 	
 }

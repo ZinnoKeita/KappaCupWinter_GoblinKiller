@@ -37,6 +37,9 @@ private:
 
 	void InitHpUI();
 
+	void InitGunModel();
+	void UpdateGunModel();
+
 private:
 	CharacterController m_charaCon;//キャラコン
 	Vector3 m_position = Vector3::Zero;//足元の位置
@@ -76,5 +79,13 @@ private:
 	SpriteRender m_damageFlash;
 	FontRender m_hpText;
 	FontRender m_gameOverText;
+
+	//銃のモデル
+	/*ModelRender m_Rifle;
+	ModelRender m_ShotGun;
+	ModelRender m_Sniper;*/
+
+	ModelRender m_gunModel[3];
+	float m_recoil = 0.0f;
 };
 

@@ -4,6 +4,30 @@
     <Filter Include="system">
       <UniqueIdentifier>{22dd8095-74f9-46df-81a1-36675a040b1f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="prompt">
+      <UniqueIdentifier>{f9780a93-3934-4e5b-82af-ee6139f0f783}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BulletManager">
+      <UniqueIdentifier>{f304fe37-c981-4b6d-834a-7faeb0aae4ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Player">
+      <UniqueIdentifier>{30fd94b8-b4b6-4445-9782-eec6d8321a96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Game">
+      <UniqueIdentifier>{268a9fb6-2607-4ef7-89a7-48ee99d3bd33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys">
+      <UniqueIdentifier>{25372224-badb-4572-a892-77c1f9de4326}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\MelleeEnemy">
+      <UniqueIdentifier>{5fb264d5-c959-4239-9dc8-6637855ecd27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\Enemy">
+      <UniqueIdentifier>{1788d68c-5659-455f-a475-29cc91a2a541}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\EnemyManager">
+      <UniqueIdentifier>{150c3b15-7ae9-4d8d-9b6d-e8e42e7d0c26}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp" />
@@ -11,21 +35,53 @@
     <ClCompile Include="system\system.cpp">
       <Filter>system</Filter>
     </ClCompile>
-    <ClCompile Include="Game.cpp" />
-    <ClCompile Include="Player.cpp" />
     <ClCompile Include="Target.cpp" />
     <ClCompile Include="Bullet.cpp" />
-    <ClCompile Include="BulletManager.cpp" />
+    <ClCompile Include="BulletManager.cpp">
+      <Filter>prompt\BulletManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>prompt\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Game.cpp">
+      <Filter>prompt\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>prompt\Enemys\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="MeleeEnemy.cpp">
+      <Filter>prompt\Enemys\MelleeEnemy</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyManager.cpp">
+      <Filter>prompt\Enemys\EnemyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="TankEnemy.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h">
       <Filter>system</Filter>
     </ClInclude>
-    <ClInclude Include="Game.h" />
-    <ClInclude Include="Player.h" />
     <ClInclude Include="Target.h" />
     <ClInclude Include="Bullet.h" />
-    <ClInclude Include="BulletManager.h" />
+    <ClInclude Include="BulletManager.h">
+      <Filter>prompt\BulletManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Player.h">
+      <Filter>prompt\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Game.h">
+      <Filter>prompt\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>prompt\Enemys\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="MeleeEnemy.h">
+      <Filter>prompt\Enemys\MelleeEnemy</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyManager.h">
+      <Filter>prompt\Enemys\EnemyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="TankEnemy.h" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,48 @@
+#pragma once
+
+class Player;
+
+class Enemy:public IGameObject
+{
+public:
+	Enemy() {}
+	virtual ~Enemy() {}
+
+	bool Start() override;
+	void Update() override;
+	void Render(RenderContext& rc)override;
+
+	void SetPosition(const Vector3& pos) { m_position = pos; }
+	const Vector3& GetPosition() const { return m_position; }
+	bool IsDefeated() const { return m_hp <= 0; }
+
+	virtual bool IntersectRay(const Vector3& origin, const Vector3& dir,
+		float& dist, float& partRate)const;
+	void TakeDamage(int damage, float parRate = 1.0f);
+
+	void Spawn(const Vector3& pos);
+	void Despawn();
+	virtual void OnSpawn() {};
+
+protected:
+	virtual void InitStatus() = 0;
+	virtual void UpdateAI() = 0;
+
+protected:
+	ModelRender m_modelRender;
+	Player* m_player = nullptr;
+
+	const char* m_modelPath = "Assets/modelData/target.tkm";
+	Vector3 m_modelScale = Vector3::One;
+	int m_maxHp = 100;
+	int m_hp = 100;
+	float m_damageRate = 1.0f;
+
+	Vector3 m_boxHalfSize = Vector3(50.0f, 50.0f, 50.0f);
+	float m_boxCenterHeight = 50.0f;
+
+	Vector3 m_position = Vector3::Zero;
+
+	Quaternion m_rotation;
+};
+
