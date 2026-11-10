@@ -20,16 +20,15 @@ private:
 	void Attack();
 	void Recovery();
 protected:
-	float m_speed;
-	float m_attackRange;
+	float m_speed = 0.0f;
+	float m_attackRange = 0.0f;
 	EnemyState m_enemyState = enState_Chase;
 	float m_timer = 0.0f;
-	bool m_attack = false;
 
-	int m_attackDamage;
+	int m_attackDamage = 0;
 
-	float WINDUPTIMER;
-	float RECOVERYTIMER;
+	float m_windupTime = 0.0f;
+	float m_recoveryTime = 0.0f;
 	
 
 };

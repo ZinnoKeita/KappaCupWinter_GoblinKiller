@@ -4,14 +4,17 @@
 class EnemyManager:public IGameObject
 {
 public:
+	enum EnEnemyType {
+		en_MeleeEnemy, en_TankEnemy, en_RangedEnemy, en_EnemyNum
+	};
+
 	bool Start() override;
-	Enemy* Spawn(const Vector3& pos);
+	Enemy* Spawn(EnEnemyType type, const Vector3& pos);
 	~EnemyManager();
 
-
-
+	
 private:
-	std::vector<Enemy*> m_enemies;
+	std::vector<Enemy*> m_pool[en_EnemyNum];
 
 };
 

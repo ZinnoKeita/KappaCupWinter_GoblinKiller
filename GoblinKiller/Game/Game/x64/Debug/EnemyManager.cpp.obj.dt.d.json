@@ -677,7 +677,9 @@
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\light\\volumepointlight.h",
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\enemymanager.h",
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\enemy.h",
-            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\meleeenemy.h"
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\meleeenemy.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\tankenemy.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\rangedenemy.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

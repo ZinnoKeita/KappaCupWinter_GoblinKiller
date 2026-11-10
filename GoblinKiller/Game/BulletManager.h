@@ -15,6 +15,8 @@ private:
 		bool active = false;
 		Vector3 pos = Vector3::Zero;
 		Vector3 dir = Vector3::AxisZ;
+
+
 		float remain = 0.0f;
 	};
 

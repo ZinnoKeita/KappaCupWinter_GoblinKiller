@@ -1,3 +1,4 @@
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\ArrowManager.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\ArrowManager.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Bullet.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Bullet.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\BulletManager.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\BulletManager.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Enemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Enemy.obj
@@ -6,6 +7,7 @@ C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game.cpp;
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\main.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\main.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\MeleeEnemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\MeleeEnemy.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Player.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Player.obj
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\RangedEnemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\RangedEnemy.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\stdafx.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\stdafx.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\system\system.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\system.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\TankEnemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\TankEnemy.obj

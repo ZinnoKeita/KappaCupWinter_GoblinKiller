@@ -3,7 +3,7 @@
 
 class TankEnemy:public MeleeEnemy
 {
-public:
+protected:
 	void InitStatus()override;
 };
 

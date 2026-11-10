@@ -1,0 +1,121 @@
+#include "stdafx.h"
+#include "RangedEnemy.h"
+#include "ArrowManager.h"
+#include "Player.h"
+
+bool RangedEnemy::Start() {
+	Enemy::Start();
+	m_arrowManager = FindGO<ArrowManager>("arrowManager");
+	return true;
+}
+
+
+void RangedEnemy::InitStatus() {
+	m_maxHp = 60;
+	m_damageRate = 1.0f;
+
+	m_speed = 180.0f;
+	m_attackRange = 1000.0f;
+
+	m_AimTime = 0.8f;
+	m_recoveryTime = 1.2f;
+	m_arrowHeight = 120.0f;
+
+	m_boxHalfSize = Vector3(50.0f, 50.0f, 50.0f);
+	m_boxCenterHeight = 50.0f;
+
+
+}
+
+void RangedEnemy::OnSpawn() {
+	m_timer = 0.0f;
+	m_enemyState = enState_Approach;
+}
+
+void RangedEnemy::UpdateAI() {
+	if (m_player == nullptr) {
+		return;
+	}
+	if (m_arrowManager == nullptr) {
+		return;
+	}
+	if (m_player->IsDown()) {
+		return;
+	}
+	switch (m_enemyState)
+	{
+	case enState_Approach:
+		Approach();
+		break;
+	case enState_Aim:
+		Aim();
+		break;
+	case enState_Shoot:
+		Shoot();
+		break;
+	case enState_Recovery:
+		Recovery();
+		break;
+	default:
+		break;
+	}
+	return;
+}
+
+void RangedEnemy::Approach() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	Vector3 ToPlayer = m_player->GetPosition() - m_position;
+	ToPlayer.y = 0.0f;
+	float distans = ToPlayer.Length();
+	if (distans < 0.001f) {
+		return;
+	}
+	Vector3 dir = ToPlayer;
+	dir.Normalize();
+
+	m_rotation.SetRotationY(atan2f(dir.x, dir.z));
+	if (distans < m_attackRange) {
+		m_timer = 0.0f;
+		m_enemyState = enState_Aim;
+		return;
+	}
+	m_position += dir * (dt * m_speed);
+}
+
+void RangedEnemy::Aim() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	m_timer += dt;
+	if (m_timer >= m_AimTime) {
+		m_enemyState = enState_Shoot;
+		m_timer = 0.0f;
+	}
+}
+
+void RangedEnemy::Shoot() {
+	
+	Vector3 start = m_position;
+	start.y += m_arrowHeight;
+
+	Vector3 target = m_player->GetPosition();
+	target.y += 100.0f;
+
+	Vector3 dir = target - start;
+	dir.Normalize();
+
+	m_arrowManager->Fire(start, dir);
+
+	m_enemyState = enState_Recovery;
+
+}
+
+void RangedEnemy::Recovery() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+
+	m_timer += dt;
+	if (m_timer >= m_recoveryTime) {
+		m_enemyState = enState_Approach;
+	}
+}

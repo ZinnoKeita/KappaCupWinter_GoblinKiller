@@ -7,9 +7,6 @@
     <Filter Include="prompt">
       <UniqueIdentifier>{f9780a93-3934-4e5b-82af-ee6139f0f783}</UniqueIdentifier>
     </Filter>
-    <Filter Include="prompt\BulletManager">
-      <UniqueIdentifier>{f304fe37-c981-4b6d-834a-7faeb0aae4ba}</UniqueIdentifier>
-    </Filter>
     <Filter Include="prompt\Player">
       <UniqueIdentifier>{30fd94b8-b4b6-4445-9782-eec6d8321a96}</UniqueIdentifier>
     </Filter>
@@ -25,8 +22,29 @@
     <Filter Include="prompt\Enemys\Enemy">
       <UniqueIdentifier>{1788d68c-5659-455f-a475-29cc91a2a541}</UniqueIdentifier>
     </Filter>
-    <Filter Include="prompt\Enemys\EnemyManager">
+    <Filter Include="prompt\Enemys\TankEnemy">
+      <UniqueIdentifier>{2f5d54bb-43ce-4aff-8774-def8542f6de7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\Manager">
       <UniqueIdentifier>{150c3b15-7ae9-4d8d-9b6d-e8e42e7d0c26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\Manager\ArrowManager">
+      <UniqueIdentifier>{5f099670-c424-49cc-a562-a8cac8e1ed96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Player\BulletManager">
+      <UniqueIdentifier>{f304fe37-c981-4b6d-834a-7faeb0aae4ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\Manager\EnemyManager">
+      <UniqueIdentifier>{101cc6a1-d73e-4f8b-a87f-2307c51de8ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS">
+      <UniqueIdentifier>{a2aa4f58-4dcc-4ef1-bc6d-41d2849e7814}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\Boss">
+      <UniqueIdentifier>{611edcaa-1465-4599-a4c9-d7185922ee4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\BossSkills">
+      <UniqueIdentifier>{da20cd0d-1946-4703-b533-6c61b617c052}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -38,7 +56,7 @@
     <ClCompile Include="Target.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="BulletManager.cpp">
-      <Filter>prompt\BulletManager</Filter>
+      <Filter>prompt\Player\BulletManager</Filter>
     </ClCompile>
     <ClCompile Include="Player.cpp">
       <Filter>prompt\Player</Filter>
@@ -52,10 +70,22 @@
     <ClCompile Include="MeleeEnemy.cpp">
       <Filter>prompt\Enemys\MelleeEnemy</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyManager.cpp">
-      <Filter>prompt\Enemys\EnemyManager</Filter>
+    <ClCompile Include="TankEnemy.cpp">
+      <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClCompile>
-    <ClCompile Include="TankEnemy.cpp" />
+    <ClCompile Include="ArrowManager.cpp">
+      <Filter>prompt\Enemys\Manager\ArrowManager</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyManager.cpp">
+      <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="RangedEnemy.cpp" />
+    <ClCompile Include="Boss.cpp">
+      <Filter>prompt\BOSS\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="BossSkill.cpp">
+      <Filter>prompt\BOSS\BossSkills</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -65,7 +95,7 @@
     <ClInclude Include="Target.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletManager.h">
-      <Filter>prompt\BulletManager</Filter>
+      <Filter>prompt\Player\BulletManager</Filter>
     </ClInclude>
     <ClInclude Include="Player.h">
       <Filter>prompt\Player</Filter>
@@ -79,9 +109,21 @@
     <ClInclude Include="MeleeEnemy.h">
       <Filter>prompt\Enemys\MelleeEnemy</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyManager.h">
-      <Filter>prompt\Enemys\EnemyManager</Filter>
+    <ClInclude Include="TankEnemy.h">
+      <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClInclude>
-    <ClInclude Include="TankEnemy.h" />
+    <ClInclude Include="ArrowManager.h">
+      <Filter>prompt\Enemys\Manager\ArrowManager</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyManager.h">
+      <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="RangedEnemy.h" />
+    <ClInclude Include="Boss.h">
+      <Filter>prompt\BOSS\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="BossSkill.h">
+      <Filter>prompt\BOSS\BossSkills</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

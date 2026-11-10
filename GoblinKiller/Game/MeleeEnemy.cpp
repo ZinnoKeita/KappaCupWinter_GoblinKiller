@@ -2,12 +2,6 @@
 #include "MeleeEnemy.h"
 #include "Player.h"
 
-namespace {
-	
-}
-
-
-
 void MeleeEnemy::InitStatus() {
 	m_maxHp = 100;
 	m_damageRate = 1.0f;
@@ -18,8 +12,8 @@ void MeleeEnemy::InitStatus() {
 	m_speed = 200.0f;
 	m_attackRange = 110.0f;
 
-	WINDUPTIMER = 0.6f;
-	RECOVERYTIMER = 0.8f;
+	m_windupTime = 0.6f;
+	m_recoveryTime = 0.8f;
 
 	m_attackDamage = 15;
 
@@ -28,7 +22,6 @@ void MeleeEnemy::InitStatus() {
 void MeleeEnemy::OnSpawn() {
 	m_enemyState = enState_Chase;
 	m_timer = 0.0f;
-	m_attack = false;
 }
 
 void MeleeEnemy::UpdateAI() {
@@ -82,7 +75,7 @@ void MeleeEnemy::Windup() {
 	
 
 	m_timer += dt;
-	if (m_timer >= WINDUPTIMER) {
+	if (m_timer >= m_windupTime) {
 		m_enemyState = enState_Attack;
 		m_timer = 0.0f;
 	}
@@ -95,18 +88,16 @@ void MeleeEnemy::Attack() {
 	
 	if (distance<=m_attackRange*1.2f) {
 		m_player->TakeDamage(m_attackDamage);
-		m_attack = true;
 	}
 	m_enemyState = enState_Recovery;
 }
 
 void MeleeEnemy::Recovery() {
-	m_attack = false;
 	float dt = g_gameTime->GetFrameDeltaTime();
 	
 
 	m_timer += dt;
-	if (m_timer >= RECOVERYTIMER) {
+	if (m_timer >= m_recoveryTime) {
 		m_enemyState = enState_Chase;
 	}
 	
