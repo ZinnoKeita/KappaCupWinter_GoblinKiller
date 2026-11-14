@@ -1,6 +1,8 @@
 #pragma once
 
+
 class Boss;
+//class Player;
 
 class BossSkill
 {
@@ -14,5 +16,6 @@ public:
 	virtual void OnDamaged(int damage, float partRate) {}
 protected:
 	Boss* m_owner = nullptr;
+	//Player* m_player = FindGO<Player>("player");
 };
 

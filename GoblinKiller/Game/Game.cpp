@@ -3,6 +3,7 @@
 #include "Player.h"
 #include "EnemyManager.h"
 #include "ArrowManager.h"
+#include "Boss.h"
 
 
 Game::~Game() {
@@ -18,6 +19,10 @@ Game::~Game() {
 	if (m_arrowManager != nullptr) {
 		DeleteGO(m_arrowManager);
 		m_arrowManager = nullptr;
+	}
+	if (m_boss != nullptr) {
+		DeleteGO(m_boss);
+		m_boss = nullptr;
 	}
 }
 
@@ -40,10 +45,16 @@ bool Game::Start()
 
 	m_arrowManager = NewGO<ArrowManager>(0, "arrowManager");
 
-	m_enemyManager = NewGO<EnemyManager>(0, "nemeyManager");
+	m_enemyManager = NewGO<EnemyManager>(0, "enemyManager");
+
+	m_boss = NewGO<Boss>(0, "enemy");
 
 	/*MeleeEnemy* enemy = NewGO<MeleeEnemy>(0, "enemy");
 	enemy->SetPosition(Vector3(0.0f, 0.0f, 800.0f));*/
+
+	//SkyCube* sky = NewGO<SkyCube>(0, "skyCube");
+	//sky->SetType(enSkyCubeType_Night);   // 空の種類
+	//sky->SetLuminance(0.5f);             // 明るさ(1.0が標準)
 
 	return true;
 }
@@ -75,6 +86,9 @@ void Game::Update()
 		m_enemyManager->Spawn(EnemyManager::en_RangedEnemy, Vector3(0.0f, 0.0f, 800.0f));
 	}
 
+	if (g_pad[0]->IsTrigger(enButtonUp) && m_boss != nullptr&&m_boss->IsStart()&&!m_boss->IsActive()) {
+		m_boss->Spawn(Vector3(0.0f, 0.0f, 800.0f));
+	}
 
 	m_stageRender.Update();
 }

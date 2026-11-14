@@ -231,9 +231,9 @@ namespace nsK2EngineLow {
 					// RTXシリーズのGPU。
 					m_isPossibleRaytracing = true;
 
-				}
+				} 
 #else // #ifdef ENABLE_DXR_ON_RTX_ONLY
-				m_isPossibleRaytracing = true;
+				m_isPossibleRaytracing = false;
 #endif // #ifdef ENABLE_DXR_ON_RTX_ONLY
 				if (adapterVender[GPU_VenderNvidia]) {
 					adapterVender[GPU_VenderNvidia]->Release();

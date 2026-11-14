@@ -46,6 +46,9 @@
     <Filter Include="prompt\BOSS\BossSkills">
       <UniqueIdentifier>{da20cd0d-1946-4703-b533-6c61b617c052}</UniqueIdentifier>
     </Filter>
+    <Filter Include="prompt\Enemys\RangedEnemy">
+      <UniqueIdentifier>{401eff1b-98b3-47d3-a804-9e1230fd44d9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp" />
@@ -79,13 +82,16 @@
     <ClCompile Include="EnemyManager.cpp">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
     </ClCompile>
-    <ClCompile Include="RangedEnemy.cpp" />
     <ClCompile Include="Boss.cpp">
       <Filter>prompt\BOSS\Boss</Filter>
     </ClCompile>
     <ClCompile Include="BossSkill.cpp">
       <Filter>prompt\BOSS\BossSkills</Filter>
     </ClCompile>
+    <ClCompile Include="RangedEnemy.cpp">
+      <Filter>prompt\Enemys\RangedEnemy</Filter>
+    </ClCompile>
+    <ClCompile Include="BossSkill_Thunder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -118,12 +124,15 @@
     <ClInclude Include="EnemyManager.h">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
     </ClInclude>
-    <ClInclude Include="RangedEnemy.h" />
     <ClInclude Include="Boss.h">
       <Filter>prompt\BOSS\Boss</Filter>
     </ClInclude>
     <ClInclude Include="BossSkill.h">
       <Filter>prompt\BOSS\BossSkills</Filter>
     </ClInclude>
+    <ClInclude Include="RangedEnemy.h">
+      <Filter>prompt\Enemys\RangedEnemy</Filter>
+    </ClInclude>
+    <ClInclude Include="BossSkill_Thunder.h" />
   </ItemGroup>
 </Project>

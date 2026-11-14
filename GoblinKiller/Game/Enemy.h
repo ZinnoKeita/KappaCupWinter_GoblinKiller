@@ -18,7 +18,7 @@ public:
 
 	virtual bool IntersectRay(const Vector3& origin, const Vector3& dir,
 		float& dist, float& partRate)const;
-	void TakeDamage(int damage, float parRate = 1.0f);
+	void TakeDamage(int damage, float partRate = 1.0f);
 
 	void Spawn(const Vector3& pos);
 	void Despawn();
@@ -27,6 +27,9 @@ public:
 protected:
 	virtual void InitStatus() = 0;
 	virtual void UpdateAI() = 0;
+
+	virtual void OnDamaged(int finalDamage, float partRate) {}
+	virtual void OnDefeated() { Despawn(); }
 
 protected:
 	ModelRender m_modelRender;

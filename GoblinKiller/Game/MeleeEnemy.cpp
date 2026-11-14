@@ -17,6 +17,11 @@ void MeleeEnemy::InitStatus() {
 
 	m_attackDamage = 15;
 
+	//m_modelPath = "Assets/modelData/Enemy/midoenemy.tkm";
+
+	//m_modelScale = Vector3(1.8f, 1.8f, 1.8f);
+	//m_boxCenterHeight *= 1.9f;
+
 }
 
 void MeleeEnemy::OnSpawn() {

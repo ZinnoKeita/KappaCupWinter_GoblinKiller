@@ -5,6 +5,7 @@
 class Player;
 class EnemyManager;
 class ArrowManager;
+class Boss;
 
 class Game : public IGameObject
 {
@@ -22,7 +23,7 @@ private:
 	Player* m_player = nullptr;
 	EnemyManager* m_enemyManager = nullptr;
 	ArrowManager* m_arrowManager = nullptr;
-
+	Boss* m_boss = nullptr;
 
 	ModelRender m_stageRender;
 	PhysicsStaticObject m_stagePhysics;

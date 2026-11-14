@@ -680,7 +680,8 @@
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\bulletmanager.h",
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\enemymanager.h",
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\enemy.h",
-            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\arrowmanager.h"
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\arrowmanager.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\boss.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

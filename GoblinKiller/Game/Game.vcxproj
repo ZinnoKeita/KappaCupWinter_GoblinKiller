@@ -226,6 +226,7 @@
     <ClCompile Include="ArrowManager.cpp" />
     <ClCompile Include="Boss.cpp" />
     <ClCompile Include="BossSkill.cpp" />
+    <ClCompile Include="BossSkill_Thunder.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="BulletManager.cpp" />
     <ClCompile Include="Enemy.cpp" />
@@ -248,6 +249,7 @@
     <ClInclude Include="ArrowManager.h" />
     <ClInclude Include="Boss.h" />
     <ClInclude Include="BossSkill.h" />
+    <ClInclude Include="BossSkill_Thunder.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletManager.h" />
     <ClInclude Include="Enemy.h" />

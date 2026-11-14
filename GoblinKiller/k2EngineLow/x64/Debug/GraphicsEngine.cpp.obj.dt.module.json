@@ -1,0 +1,15 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "x64\\Debug\\GraphicsEngine.obj",
+            "outputs": [
+                "x64\\Debug\\GraphicsEngine.cpp.obj.dt.module.json",
+                "x64\\Debug\\GraphicsEngine.cpp.obj.dt.d.json",
+                "x64\\Debug\\k2EngineLow.pch"
+            ],
+            "requires": []
+        }
+    ]
+}

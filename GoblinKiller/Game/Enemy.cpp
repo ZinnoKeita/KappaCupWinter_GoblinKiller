@@ -30,22 +30,7 @@ void Enemy::Render(RenderContext& rc) {
 	m_modelRender.Draw(rc);
 }
 
-void Enemy::TakeDamage(int damage, float partRate) {
-	if (IsDefeated()) {
-		return;
-	}
-	float rate = m_damageRate * partRate;
-	int finalDamage = static_cast<int>(damage * rate + 0.5f);
-	if (rate > 0.0f && finalDamage < 1) {
-		finalDamage = 1;
-	}
 
-	m_hp -= finalDamage;
-	if (m_hp <= 0) {
-		m_hp = 0;
-		Despawn();
-	}
-}
 
 bool Enemy::IntersectRay(const Vector3& origin, const Vector3& dir,
 	float& dist, float& partRate)const {
@@ -104,4 +89,25 @@ void Enemy::Spawn(const Vector3& pos) {
 
 void Enemy::Despawn() {
 	Deactivate();
+}
+
+void Enemy::TakeDamage(int damage, float partRate) {
+	if (IsDefeated()) {
+		return;
+	}
+	float rate = m_damageRate * partRate;
+	int finalDamage = static_cast<int>(damage * rate + 0.5f);
+	if (rate > 0.0f && finalDamage < 1) {
+		finalDamage = 1;
+	}
+
+	m_hp -= finalDamage;
+	if (m_hp < 0) {
+		m_hp = 0;
+	}
+
+	OnDamaged(finalDamage, partRate);
+	if (m_hp <= 0) {
+		OnDefeated();
+	}
 }
