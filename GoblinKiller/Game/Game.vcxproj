@@ -226,9 +226,11 @@
     <ClCompile Include="ArrowManager.cpp" />
     <ClCompile Include="Boss.cpp" />
     <ClCompile Include="BossSkill.cpp" />
+    <ClCompile Include="BossSkill_Summon.cpp" />
     <ClCompile Include="BossSkill_Thunder.cpp" />
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="BulletManager.cpp" />
+    <ClCompile Include="Clear.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="EnemyManager.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -244,14 +246,17 @@
     <ClCompile Include="system\system.cpp" />
     <ClCompile Include="TankEnemy.cpp" />
     <ClCompile Include="Target.cpp" />
+    <ClCompile Include="Title.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ArrowManager.h" />
     <ClInclude Include="Boss.h" />
     <ClInclude Include="BossSkill.h" />
+    <ClInclude Include="BossSkill_Summon.h" />
     <ClInclude Include="BossSkill_Thunder.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletManager.h" />
+    <ClInclude Include="Clear.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyManager.h" />
     <ClInclude Include="Game.h" />
@@ -262,6 +267,7 @@
     <ClInclude Include="system\system.h" />
     <ClInclude Include="TankEnemy.h" />
     <ClInclude Include="Target.h" />
+    <ClInclude Include="Title.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

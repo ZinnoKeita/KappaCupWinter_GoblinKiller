@@ -10,9 +10,11 @@ public:
 
 	bool Start() override;
 	Enemy* Spawn(EnEnemyType type, const Vector3& pos);
+	Enemy* SpawnWithFallback(EnEnemyType type, const Vector3& pos);//空きがなければ別の種類で出す
+	int GetFreeCount(EnEnemyType type) const;//まだ出ていない敵の数
+	bool IsAllPoolFull() const;//全種類の空きが0か
 	~EnemyManager();
 
-	
 private:
 	std::vector<Enemy*> m_pool[en_EnemyNum];
 

@@ -92,6 +92,9 @@
       <Filter>prompt\Enemys\RangedEnemy</Filter>
     </ClCompile>
     <ClCompile Include="BossSkill_Thunder.cpp" />
+    <ClCompile Include="BossSkill_Summon.cpp" />
+    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="Clear.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -134,5 +137,8 @@
       <Filter>prompt\Enemys\RangedEnemy</Filter>
     </ClInclude>
     <ClInclude Include="BossSkill_Thunder.h" />
+    <ClInclude Include="BossSkill_Summon.h" />
+    <ClInclude Include="Title.h" />
+    <ClInclude Include="Clear.h" />
   </ItemGroup>
 </Project>

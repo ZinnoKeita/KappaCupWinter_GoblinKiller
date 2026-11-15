@@ -6,7 +6,7 @@ namespace {
 	//Playerの動き
 	const float EYE_HEIGHT = 160.0f;//目の高さ
 	const float MOVE_SPEED = 250.0f;//移動速度
-	const float LOOK_SPEED = 5.0f;//視点の回転速度
+	const float LOOK_SPEED = 3.0f;//視点の回転速度
 	const float GRAVITY = 980.0f;//重力
 	const float PITCH_LIMIT = 80.0f;//上下に向ける最大角度
 
@@ -29,8 +29,8 @@ namespace {
 
 	const int WEAPON_NUM = 3;
 	const WeaponData WEAPONS[WEAPON_NUM] = {
-		{L"RIFLE",0.10f,10,1,0.01f,30,1.5f,2500.0f},
-		{L"SHOTGUN",0.80f,8,8,0.08f,6,2.5f,1250.0f},
+		{L"RIFLE",0.10f,10,1,0.01f,30,1.5f,1500.0f},
+		{L"SHOTGUN",0.80f,9,8,0.08f,6,2.5f,800.0f},
 		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f,8000.0f},
 	};
 
@@ -183,6 +183,10 @@ void Player::Update() {
 			m_flashAlpha = 0.0f;
 		}
 	}
+	//倒れている間は薄い赤で出しっぱなしにする
+	if (IsDown()) {
+		m_flashAlpha = 0.4f;
+	}
 
 	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, m_flashAlpha));
 	m_damageFlash.Update();
@@ -193,9 +197,9 @@ void Player::Update() {
 		return;
 	}
 
-	if (g_pad[0]->IsTrigger(enButtonY)) {
+	/*if (g_pad[0]->IsTrigger(enButtonY)) {
 		TakeDamage(20);
-	}
+	}*/
 
 	//順番が大事:向きを決める->その向きで移動->最後にカメラへ反映
 	Look();
@@ -474,9 +478,14 @@ void Player::InitHpUI() {
 	m_damageFlash.Update();
 
 	m_gameOverText.SetText(L"GAME OVER");
-	m_gameOverText.SetPosition(0.0f, 50.0f, 0.0f);
+	//文字は左上が基準なので、幅の半分だけ左にずらして中央にする（幅203×拡大2）
+	m_gameOverText.SetPosition(-203.0f, 87.0f, 0.0f);
 	m_gameOverText.SetScale(2.0f);
 	m_gameOverText.SetColor(1.0f, 0.1f, 0.1f, 1.0f);
+
+	m_retryText.SetText(L"A : RETRY   B : TITLE");
+	m_retryText.SetPosition(-233.0f, -31.0f, 0.0f);//幅467、高さ37
+	m_retryText.SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 
 	UpdateHpUI();
 }
@@ -608,6 +617,7 @@ void Player::Render(RenderContext& rc) {
 
 	if (IsDown()) {
 		m_gameOverText.Draw(rc);
+		m_retryText.Draw(rc);
 	}
 
 	m_bulletManager.Render(rc);

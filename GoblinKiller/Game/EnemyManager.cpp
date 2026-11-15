@@ -12,8 +12,6 @@ namespace {
 
 
 bool EnemyManager::Start() {
-	
-
 	for (int i = 0;i < MELEEPOOL_SIZE;i++) {
 		MeleeEnemy* enemy = NewGO <MeleeEnemy>(0, "enemy");
 		if (enemy != nullptr) {
@@ -34,8 +32,6 @@ bool EnemyManager::Start() {
 			m_pool[en_RangedEnemy].push_back(enemy);
 		}
 	}
-	
-
 	return true;
 }
 
@@ -61,6 +57,43 @@ Enemy* EnemyManager::Spawn(EnEnemyType type, const Vector3& pos) {
 		}
 	}
 	return nullptr;
+}
+
+Enemy* EnemyManager::SpawnWithFallback(EnEnemyType type, const Vector3& pos) {
+	if (type < 0 || type >= en_EnemyNum) {
+		return nullptr;
+	}
+	//指定の種類から順番に試す（0→1→2→0…と番号をずらす）
+	for (int i = 0;i < en_EnemyNum;i++) {
+		EnEnemyType tryType = static_cast<EnEnemyType>((type + i) % en_EnemyNum);
+		Enemy* enemy = Spawn(tryType, pos);
+		if (enemy != nullptr) {
+			return enemy;
+		}
+	}
+	return nullptr;//どの種類も空いていない
+}
+
+int EnemyManager::GetFreeCount(EnEnemyType type) const {
+	if (type < 0 || type >= en_EnemyNum) {
+		return 0;
+	}
+	int count = 0;
+	for (Enemy* enemy : m_pool[type]) {
+		if (enemy->IsStart() && !enemy->IsActive()) {
+			count++;
+		}
+	}
+	return count;
+}
+
+bool EnemyManager::IsAllPoolFull() const {
+	for (int t = 0;t < en_EnemyNum;t++) {
+		if (GetFreeCount(static_cast<EnEnemyType>(t)) > 0) {
+			return false;//1体でも空きがあれば埋まっていない
+		}
+	}
+	return true;
 }
 
 

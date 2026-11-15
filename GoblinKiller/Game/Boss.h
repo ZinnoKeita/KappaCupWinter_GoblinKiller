@@ -1,8 +1,8 @@
 #pragma once
 #include "Enemy.h"
+#include "BossSkill.h"
 #include <vector>
 #include <memory>
-class BossSkill;
 
 class Boss:public Enemy
 {
@@ -22,6 +22,8 @@ protected:
 
 private:
 	void InitHpUI();
+
+	void UpdateSkill();
 	
 	SpriteRender m_hpBarBack;
 	SpriteRender m_hpBar;

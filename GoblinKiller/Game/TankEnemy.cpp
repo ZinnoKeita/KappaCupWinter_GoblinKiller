@@ -3,7 +3,7 @@
 
 void TankEnemy::InitStatus() {
 	MeleeEnemy::InitStatus();
-	m_maxHp = 400;
+	m_maxHp = 350;
 	m_speed = 100.0f;
 	m_windupTime = 1.0f;
 	m_recoveryTime = 1.2f;

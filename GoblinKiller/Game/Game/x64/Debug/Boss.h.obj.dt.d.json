@@ -5,6 +5,7 @@
         "ProvidedModule": "",
         "Includes": [
             "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\enemy.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\game\\bossskill.h",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\vector",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\yvals_core.h",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\vcruntime.h",

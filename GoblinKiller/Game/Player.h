@@ -87,5 +87,7 @@ private:
 
 	ModelRender m_gunModel[3];
 	float m_recoil = 0.0f;
+
+	FontRender m_retryText;
 };
 

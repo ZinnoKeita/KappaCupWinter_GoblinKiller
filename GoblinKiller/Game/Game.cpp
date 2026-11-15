@@ -4,6 +4,8 @@
 #include "EnemyManager.h"
 #include "ArrowManager.h"
 #include "Boss.h"
+#include "Clear.h"
+#include "Title.h"
 
 
 Game::~Game() {
@@ -29,8 +31,11 @@ Game::~Game() {
 
 bool Game::Start()
 {
+	//レイトレーシングを切る（Drawしていないモデルが映り込んで残像になるのを防ぐ）
+	g_renderingEngine->DisableRaytracing();
 
-	m_stageRender.Init("Assets/modelData/karisute3.tkm");
+	//面を内向きにしたマップ（元のkarisute3.tkmは残してある。マップ作り直し時に戻す）
+	m_stageRender.Init("Assets/modelData/karisute3_inside.tkm");
 	m_stageRender.SetPosition(0.0f, 0.0f, 0.0f);
 	m_stageRender.Update();
 
@@ -61,34 +66,60 @@ bool Game::Start()
 
 void Game::Update()
 {
+
+	//ボスのStartが終わってから出す（Start前にSpawnするとモデルが準備できていない）
+	if (!m_isBossSpawned && m_boss->IsStart()) {
+		m_boss->Spawn(Vector3(0.0f, 0.0f, 800.0f));
+		m_isBossSpawned = true;
+	}
+
+	//ボスを倒したらクリア画面へ
+	if (m_isBossSpawned && m_boss->IsDefeated()) {
+		NewGO<Clear>(0, "clear");
+		DeleteGO(this);
+		return;
+	}
+
+	//プレイヤーが倒れていてAボタンが押されたらリトライ
+	if (m_player->IsDown() && g_pad[0]->IsTrigger(enButtonA)) {
+		NewGO<Game>(0, "game");
+		DeleteGO(this);
+		return;
+	}
+	//プレイヤーが倒れていてBボタンが押されたらタイトルへ
+	if (m_player->IsDown() && g_pad[0]->IsTrigger(enButtonB)) {
+		NewGO<Title>(0, "title");
+		DeleteGO(this);
+		return;
+	}
 	////当たり判定を可視化する。
 	//PhysicsWorld::GetInstance()->EnableDrawDebugWireFrame();
 
-	if (g_pad[0]->IsTrigger(enButtonStart)&&m_enemyManager!=nullptr) {
-		//m_enemyManager->Spawn(Vector3(0.0f, 0.0f, 800.0f));
-		m_enemyManager->Spawn(EnemyManager::en_MeleeEnemy,Vector3(0.0f, 0.0f, 800.0f));
-	}
-	if (g_pad[0]->IsTrigger(enButtonLeft)&&m_enemyManager!=nullptr) {
-		//m_enemyManager->Spawn(Vector3(0.0f, 0.0f, 800.0f));
-		m_enemyManager->Spawn(EnemyManager::en_TankEnemy,Vector3(0.0f, 0.0f, 800.0f));
-	}
+	//if (g_pad[0]->IsTrigger(enButtonStart)&&m_enemyManager!=nullptr) {
+	//	//m_enemyManager->Spawn(Vector3(0.0f, 0.0f, 800.0f));
+	//	m_enemyManager->Spawn(EnemyManager::en_MeleeEnemy,Vector3(0.0f, 0.0f, 800.0f));
+	//}
+	//if (g_pad[0]->IsTrigger(enButtonLeft)&&m_enemyManager!=nullptr) {
+	//	//m_enemyManager->Spawn(Vector3(0.0f, 0.0f, 800.0f));
+	//	m_enemyManager->Spawn(EnemyManager::en_TankEnemy,Vector3(0.0f, 0.0f, 800.0f));
+	//}
 
-	if (g_pad[0]->IsTrigger(enButtonRight)&&m_enemyManager!=nullptr) {
-		/*Vector3 start(0.0f, 100.0f, 800.0f);
+	//if (g_pad[0]->IsTrigger(enButtonRight)&&m_enemyManager!=nullptr) {
+	//	/*Vector3 start(0.0f, 100.0f, 800.0f);
 
-		Vector3 target = m_player->GetPosition();
-		target.y += 100.0f;
+	//	Vector3 target = m_player->GetPosition();
+	//	target.y += 100.0f;
 
-		Vector3 dir = target - start;
-		dir.Normalize();
+	//	Vector3 dir = target - start;
+	//	dir.Normalize();
 
-		m_arrowManager->Fire(start, dir);*/
-		m_enemyManager->Spawn(EnemyManager::en_RangedEnemy, Vector3(0.0f, 0.0f, 800.0f));
-	}
+	//	m_arrowManager->Fire(start, dir);*/
+	//	m_enemyManager->Spawn(EnemyManager::en_RangedEnemy, Vector3(0.0f, 0.0f, 800.0f));
+	//}
 
-	if (g_pad[0]->IsTrigger(enButtonUp) && m_boss != nullptr&&m_boss->IsStart()&&!m_boss->IsActive()) {
-		m_boss->Spawn(Vector3(0.0f, 0.0f, 800.0f));
-	}
+	//if (g_pad[0]->IsTrigger(enButtonUp) && m_boss != nullptr&&m_boss->IsStart()&&!m_boss->IsActive()) {
+	//	m_boss->Spawn(Vector3(0.0f, 0.0f, 800.0f));
+	//}
 
 	m_stageRender.Update();
 }

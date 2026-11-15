@@ -1,8 +1,11 @@
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\ArrowManager.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\ArrowManager.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Boss.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Boss.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\BossSkill.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\BossSkill.obj
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\BossSkill_Summon.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\BossSkill_Summon.obj
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\BossSkill_Thunder.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\BossSkill_Thunder.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Bullet.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Bullet.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\BulletManager.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\BulletManager.obj
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Clear.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Clear.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Enemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Enemy.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\EnemyManager.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\EnemyManager.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Game.obj
@@ -14,3 +17,4 @@ C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\stdafx.cp
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\system\system.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\system.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\TankEnemy.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\TankEnemy.obj
 C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Target.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Target.obj
+C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Title.cpp;C:\my\01_project\02_Game\KappaCupWinter_GoblinKiller\GoblinKiller\Game\Game\x64\Debug\Title.obj

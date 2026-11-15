@@ -27,5 +27,7 @@ private:
 
 	ModelRender m_stageRender;
 	PhysicsStaticObject m_stagePhysics;
+
+	bool m_isBossSpawned = false;
 };
 

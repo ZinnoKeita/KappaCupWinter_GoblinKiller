@@ -2,6 +2,11 @@
 #include "Boss.h"
 #include "Player.h"
 #include "BossSkill_Thunder.h"
+#include "BossSkill_Summon.h"
+
+namespace {
+	const float IDLE_TIME = 2.0f;
+}
 
 void Boss::InitStatus() {
 	m_maxHp = 3000;
@@ -14,6 +19,18 @@ void Boss::UpdateAI() {
 	if (m_player == nullptr || IsDefeated()) {
 		return;
 	}
+
+	if (m_player->IsDown()) {
+		if (m_currentSkill != nullptr) {
+			m_currentSkill->Cancel();
+			m_currentSkill = nullptr;
+		}
+		return;
+	}
+
+
+	UpdateSkill();
+
 	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0.0f;
 	if (toPlayer.Length() < 0.001f) {
@@ -24,11 +41,55 @@ void Boss::UpdateAI() {
 	m_rotation.SetRotationY(atan2f(toPlayer.x, toPlayer.z));
 }
 
+void Boss::UpdateSkill() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+
+	//全部の技のCDを進める（技を使っている最中も進めるので最初に書く）
+	for (auto& skill : m_skills) {
+		skill->UpdateCooldown(dt);
+	}
+
+	if (m_currentSkill != nullptr) {
+		m_currentSkill->Update();
+		if (m_currentSkill->IsFinished()) {
+			m_currentSkill = nullptr;
+			m_idelTimer = 0.0f;
+		}
+		return;
+	}
+
+	m_idelTimer += dt;
+	if (m_idelTimer < IDLE_TIME) {
+		return;
+	}
+
+	//CDが明けている技だけ集める
+	std::vector<BossSkill*> readySkills;
+	for (auto& skill : m_skills) {
+		if (skill->IsReady()) {
+			readySkills.push_back(skill.get());
+		}
+	}
+	if (readySkills.empty()) {
+		return;//使える技がなければ待つ
+	}
+
+	int index = rand() % static_cast<int>(readySkills.size());
+	m_currentSkill = readySkills[index];
+	m_currentSkill->Begin();
+	m_currentSkill->StartCooldown();
+}
+
 bool Boss::Start() {
 	Enemy::Start();
 	InitHpUI();
 
 	m_skills.push_back(std::make_unique<BossSkill_Thunder>());
+	m_skills.push_back(std::make_unique<BossSkill_Summon>());
+
+	for (auto& skill : m_skills) {
+		skill->Init(this);
+	}
 	
 
 	return true;
@@ -56,9 +117,9 @@ void Boss::InitHpUI() {
 	m_fontName.SetPosition(LEFT_X, BAR_Y + 30.0f, 0.0f);
 	m_fontName.SetPivot(0.0f, 0.5f);
 
-	m_fontState.SetText(L"BOSS DEFEATED");
+	/*m_fontState.SetText(L"BOSS DEFEATED");
 	m_fontState.SetPosition(0.0f, 100.0f, 0.0f);
-	m_fontState.SetColor(1.0f, 0.9f, 0.2f, 1.0f);
+	m_fontState.SetColor(1.0f, 0.9f, 0.2f, 1.0f);*/
 }
 
 void Boss::OnDamaged(int finalDamage, float partRate) {
@@ -70,6 +131,10 @@ void Boss::OnDamaged(int finalDamage, float partRate) {
 
 void Boss::OnDefeated() {
 	m_isDefeatedShown = true;
+	if (m_currentSkill != nullptr) {
+		m_currentSkill->Cancel();
+		m_currentSkill = nullptr;
+	}
 }
 
 void Boss::OnSpawn() {
@@ -81,11 +146,14 @@ void Boss::OnSpawn() {
 void Boss::Render(RenderContext& rc) {
 	if (!m_isDefeatedShown) {
 		Enemy::Render(rc);
+		if (m_currentSkill != nullptr) {
+			m_currentSkill->Render(rc);
+		}
 	}
 	m_hpBarBack.Draw(rc);
 	m_hpBar.Draw(rc);
 	m_fontName.Draw(rc);
-	if (m_isDefeatedShown) {
+	/*if (m_isDefeatedShown) {
 		m_fontState.Draw(rc);
-	}
+	}*/
 }

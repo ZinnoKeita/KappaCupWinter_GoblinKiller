@@ -3,13 +3,13 @@
 #include "Player.h"
 
 void MeleeEnemy::InitStatus() {
-	m_maxHp = 100;
+	m_maxHp = 200;
 	m_damageRate = 1.0f;
 
 	m_boxHalfSize = Vector3(50.0f, 50.0f, 50.0f);
 	m_boxCenterHeight = 50.0f;
 
-	m_speed = 200.0f;
+	m_speed = 230.0f;
 	m_attackRange = 110.0f;
 
 	m_windupTime = 0.6f;
