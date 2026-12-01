@@ -8,6 +8,7 @@ class Boss:public Enemy
 {
 public:
 	bool Start()override;
+	void Update()override;
 	void Render(RenderContext& rc)override;
 	Player* GetPlayer() const { return m_player; }
 protected:
@@ -29,6 +30,8 @@ private:
 	SpriteRender m_hpBar;
 	FontRender m_fontName;
 	FontRender m_fontState;
+
+	ModelRender m_coreModel;//胸のコア（あとで壊れたコアに差し替える予定）
 
 	bool m_isDefeatedShown = false;
 

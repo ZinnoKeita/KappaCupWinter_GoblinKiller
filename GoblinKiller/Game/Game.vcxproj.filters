@@ -28,9 +28,6 @@
     <Filter Include="prompt\Enemys\Manager">
       <UniqueIdentifier>{150c3b15-7ae9-4d8d-9b6d-e8e42e7d0c26}</UniqueIdentifier>
     </Filter>
-    <Filter Include="prompt\Enemys\Manager\ArrowManager">
-      <UniqueIdentifier>{5f099670-c424-49cc-a562-a8cac8e1ed96}</UniqueIdentifier>
-    </Filter>
     <Filter Include="prompt\Player\BulletManager">
       <UniqueIdentifier>{f304fe37-c981-4b6d-834a-7faeb0aae4ba}</UniqueIdentifier>
     </Filter>
@@ -49,6 +46,24 @@
     <Filter Include="prompt\Enemys\RangedEnemy">
       <UniqueIdentifier>{401eff1b-98b3-47d3-a804-9e1230fd44d9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Skillmanager">
+      <UniqueIdentifier>{d32e05b5-f4e0-460b-afd6-9cf012928d40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Thunder">
+      <UniqueIdentifier>{17b61dca-7c26-4c09-a873-c63271016596}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Summon">
+      <UniqueIdentifier>{441bf96f-94ef-47ed-9e20-e1d5e5fada8c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Game\outGame">
+      <UniqueIdentifier>{26462ae3-5d22-4901-89eb-2b9359949c0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Fireball">
+      <UniqueIdentifier>{60e1ff6e-fc5f-48f4-833a-3ec0531c8cfb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\Enemys\MelleeEnemy\ArrowManager">
+      <UniqueIdentifier>{5f099670-c424-49cc-a562-a8cac8e1ed96}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp" />
@@ -57,7 +72,6 @@
       <Filter>system</Filter>
     </ClCompile>
     <ClCompile Include="Target.cpp" />
-    <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="BulletManager.cpp">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClCompile>
@@ -77,7 +91,7 @@
       <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClCompile>
     <ClCompile Include="ArrowManager.cpp">
-      <Filter>prompt\Enemys\Manager\ArrowManager</Filter>
+      <Filter>prompt\Enemys\MelleeEnemy\ArrowManager</Filter>
     </ClCompile>
     <ClCompile Include="EnemyManager.cpp">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
@@ -85,16 +99,35 @@
     <ClCompile Include="Boss.cpp">
       <Filter>prompt\BOSS\Boss</Filter>
     </ClCompile>
-    <ClCompile Include="BossSkill.cpp">
-      <Filter>prompt\BOSS\BossSkills</Filter>
-    </ClCompile>
     <ClCompile Include="RangedEnemy.cpp">
       <Filter>prompt\Enemys\RangedEnemy</Filter>
     </ClCompile>
-    <ClCompile Include="BossSkill_Thunder.cpp" />
-    <ClCompile Include="BossSkill_Summon.cpp" />
-    <ClCompile Include="Title.cpp" />
-    <ClCompile Include="Clear.cpp" />
+    <ClCompile Include="BossSkill.cpp">
+      <Filter>prompt\BOSS\BossSkills\Skillmanager</Filter>
+    </ClCompile>
+    <ClCompile Include="BossSkill_Summon.cpp">
+      <Filter>prompt\BOSS\BossSkills\Summon</Filter>
+    </ClCompile>
+    <ClCompile Include="BossSkill_Thunder.cpp">
+      <Filter>prompt\BOSS\BossSkills\Thunder</Filter>
+    </ClCompile>
+    <ClCompile Include="Clear.cpp">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Title.cpp">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Bullet.cpp">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClCompile>
+    <ClCompile Include="FireballManager.cpp">
+      <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
+    </ClCompile>
+    <ClCompile Include="BossSkill_Fireball.cpp">
+      <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
+    </ClCompile>
+    <ClCompile Include="TornadoManager.cpp" />
+    <ClCompile Include="PlayerHUD.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -102,7 +135,6 @@
       <Filter>system</Filter>
     </ClInclude>
     <ClInclude Include="Target.h" />
-    <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletManager.h">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClInclude>
@@ -122,7 +154,7 @@
       <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClInclude>
     <ClInclude Include="ArrowManager.h">
-      <Filter>prompt\Enemys\Manager\ArrowManager</Filter>
+      <Filter>prompt\Enemys\MelleeEnemy\ArrowManager</Filter>
     </ClInclude>
     <ClInclude Include="EnemyManager.h">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
@@ -130,15 +162,34 @@
     <ClInclude Include="Boss.h">
       <Filter>prompt\BOSS\Boss</Filter>
     </ClInclude>
-    <ClInclude Include="BossSkill.h">
-      <Filter>prompt\BOSS\BossSkills</Filter>
-    </ClInclude>
     <ClInclude Include="RangedEnemy.h">
       <Filter>prompt\Enemys\RangedEnemy</Filter>
     </ClInclude>
-    <ClInclude Include="BossSkill_Thunder.h" />
-    <ClInclude Include="BossSkill_Summon.h" />
-    <ClInclude Include="Title.h" />
-    <ClInclude Include="Clear.h" />
+    <ClInclude Include="BossSkill.h">
+      <Filter>prompt\BOSS\BossSkills\Skillmanager</Filter>
+    </ClInclude>
+    <ClInclude Include="BossSkill_Summon.h">
+      <Filter>prompt\BOSS\BossSkills\Summon</Filter>
+    </ClInclude>
+    <ClInclude Include="BossSkill_Thunder.h">
+      <Filter>prompt\BOSS\BossSkills\Thunder</Filter>
+    </ClInclude>
+    <ClInclude Include="Clear.h">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Title.h">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Bullet.h">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClInclude>
+    <ClInclude Include="FireballManager.h">
+      <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
+    </ClInclude>
+    <ClInclude Include="BossSkill_Fireball.h">
+      <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
+    </ClInclude>
+    <ClInclude Include="TornadoManager.h" />
+    <ClInclude Include="PlayerHUD.h" />
   </ItemGroup>
 </Project>

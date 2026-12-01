@@ -1,0 +1,29 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\renderingengine.h",
+        "ProvidedModule": "",
+        "Includes": [
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\myrenderer.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\prerender\\shadowmaprender.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\prerender\\cascadeshadowmapmatrix.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\posteffect.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\bloom.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\posteffectcomponentbase.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\dof.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\fxaa.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\tonemap.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\ssao.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\ssr.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\posteffect\\calcsceneluminance.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\light\\scenelight.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\prerender\\lightculling.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\geometry\\scenegeometrydata.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\geometry\\geometrydata.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2enginelow\\geometry\\aabb.h",
+            "c:\\my\\01_project\\02_game\\kappacupwinter_goblinkiller\\goblinkiller\\k2engine\\graphics\\light\\volumelightrender.h"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "BulletManager.h"
+#include "PlayerHUD.h"
 class Player : public IGameObject
 {
 public:
@@ -89,5 +90,7 @@ private:
 	float m_recoil = 0.0f;
 
 	FontRender m_retryText;
+
+	PlayerHUD m_hud;//HPと武器のUI
 };
 

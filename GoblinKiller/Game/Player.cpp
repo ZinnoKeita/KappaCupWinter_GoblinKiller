@@ -29,7 +29,7 @@ namespace {
 
 	const int WEAPON_NUM = 3;
 	const WeaponData WEAPONS[WEAPON_NUM] = {
-		{L"RIFLE",0.10f,10,1,0.01f,30,1.5f,1500.0f},
+		{L"RIFLE",0.10f,9,1,0.01f,30,1.5f,1500.0f},
 		{L"SHOTGUN",0.80f,9,8,0.08f,6,2.5f,800.0f},
 		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f,8000.0f},
 	};
@@ -101,12 +101,12 @@ namespace {
 
 	//プレイヤー体力
 	const int PLAYER_MAX_HP = 100;
-	const float DAMAGE_INVINCIBLE_TIME = 3.0f;//ダメージ後の無敵時間
+	const float DAMAGE_INVINCIBLE_TIME = 2.5f;//ダメージ後の無敵時間
 
 	//ダッシュ
 	const float DASH_SPEED = 1500.0f;//ダッシュ中の速さ
 	const float DASH_TIME = 0.15f;//ダッシュが続く時間
-	const float DASH_COOLDOWN = 1.0f;//ダッシュのCD
+	const float DASH_COOLDOWN = 0.8f;//ダッシュのCD
 
 	//UIの位置と大きさ
 	const float HP_BAR_LEFT_X = -600.0f;
@@ -145,8 +145,9 @@ bool Player::Start() {
 	m_hitText.SetColor(1.0f, 0.2f, 0.2f, 1.0f);
 
 
-	m_weaponText.SetText(WEAPONS[m_weaponNo].name);
-	m_weaponText.SetPosition(300.0f, -300.0f, 0.0f);
+	//古いUI（PlayerHUDに置き換え）
+	//m_weaponText.SetText(WEAPONS[m_weaponNo].name);
+	//m_weaponText.SetPosition(300.0f, -300.0f, 0.0f);
 
 	m_bulletManager.Init();
 
@@ -157,10 +158,11 @@ bool Player::Start() {
 		m_ammo[i] = WEAPONS[i].magazine;
 	}
 
-	m_ammoText.SetPosition(300.0f, -340.0f, 0.0f);//武器名の下
+	//m_ammoText.SetPosition(300.0f, -340.0f, 0.0f);//武器名の下
 	UpdateAmmoText();
 
-	
+	m_hud.Init();
+
 
 
 	return true;
@@ -191,6 +193,11 @@ void Player::Update() {
 	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, m_flashAlpha));
 	m_damageFlash.Update();
 
+	//HUDの更新（倒れた瞬間の表示も更新したいので、下のreturnより前で呼ぶ）
+	float dashRate = 1.0f - m_dashCooldown / DASH_COOLDOWN;
+	m_hud.Update(m_hp, PLAYER_MAX_HP, dashRate, m_weaponNo,
+		m_ammo[m_weaponNo], WEAPONS[m_weaponNo].magazine, m_isReloading);
+
 	m_bulletManager.Update();
 	//体力が０ならここから先はなし
 	if (IsDown()) {
@@ -205,12 +212,13 @@ void Player::Update() {
 	Look();
 	UpdateDash();
 
-	float dashRate = 1.0f - m_dashCooldown / DASH_COOLDOWN;
+	//古いダッシュバー（PlayerHUDに置き換え）
+	/*float dashRate = 1.0f - m_dashCooldown / DASH_COOLDOWN;
 	if (dashRate < 0.0f) {
 		dashRate = 0.0f;
 	}
 	m_dashBar.SetScale(Vector3(dashRate, 1.0f, 1.0f));
-	m_dashBar.Update();
+	m_dashBar.Update();*/
 
 	Move();
 	UpdateCamera();
@@ -403,7 +411,7 @@ void Player::ChangeWeapon() {
 	}
 
 	if (m_weaponNo != old) {
-		m_weaponText.SetText(WEAPONS[m_weaponNo].name);
+		//m_weaponText.SetText(WEAPONS[m_weaponNo].name);
 		m_isReloading = false;
 		UpdateAmmoText();
 	}
@@ -440,19 +448,20 @@ void Player::UpdateReload() {
 }
 
 void Player::UpdateAmmoText() {
-	wchar_t text[64];
+	//古い弾数表示（PlayerHUDが毎フレーム表示するので中身は止めておく。呼んでいる所が多いので関数は残す）
+	/*wchar_t text[64];
 	if (m_isReloading) {
 		swprintf_s(text, L"RELOADING...");
 	}
 	else {
 		swprintf_s(text, L"%d/%d", m_ammo[m_weaponNo], WEAPONS[m_weaponNo].magazine);
 	}
-	m_ammoText.SetText(text);
+	m_ammoText.SetText(text);*/
 }
 
 void Player::InitHpUI() {
-	//体力バー
-	m_hpBarBack.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
+	//古い体力バー（PlayerHUDに置き換え）
+	/*m_hpBarBack.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
 	m_hpBarBack.SetPivot(Vector2(0.0f, 0.5f));//左端を基準にする
 	m_hpBarBack.SetPosition(Vector3(HP_BAR_LEFT_X, HP_BAR_Y, 0.0f));
 	m_hpBarBack.SetMulColor(Vector4(0.2f, 0.2f, 0.2f, 1.0f));//色の設定
@@ -471,7 +480,7 @@ void Player::InitHpUI() {
 	m_dashBar.Update();
 
 	m_hpText.SetPosition(HP_BAR_LEFT_X, HP_BAR_Y + 30.0f, 0.0f);
-	m_hpText.SetPivot(0.0f, 0.5f);
+	m_hpText.SetPivot(0.0f, 0.5f);*/
 
 	m_damageFlash.Init("Assets/sprite/hpbar.dds", 1920.0f, 1080.0f);
 	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, 0.0f));
@@ -544,17 +553,18 @@ void Player::TakeDamage(int damage) {
 	m_invincibleTimer = DAMAGE_INVINCIBLE_TIME;
 	m_flashAlpha = 0.6f;
 	UpdateHpUI();
+	m_hud.OnDamaged();//赤いダメージ跡を残す（無敵などでreturnした時は呼ばれない）
 }
 
 void Player::UpdateHpUI() {
-	//体力の割合に合わせて、barを縮める
-	float rate = static_cast<float>(m_hp) / static_cast<float>(PLAYER_MAX_HP);
+	//古い体力バー（PlayerHUDが毎フレーム表示するので中身は止めておく）
+	/*float rate = static_cast<float>(m_hp) / static_cast<float>(PLAYER_MAX_HP);
 	m_hpBar.SetScale(Vector3(rate, 1.0f, 1.0f));
 	m_hpBar.Update();
 
 	wchar_t text[32];
 	swprintf_s(text, L"HP%d/%d", m_hp, PLAYER_MAX_HP);
-	m_hpText.SetText(text);
+	m_hpText.SetText(text);*/
 }
 
 void Player::InitGunModel() {
@@ -601,19 +611,24 @@ void Player::UpdateGunModel() {
 
 
 void Player::Render(RenderContext& rc) {
-	m_damageFlash.Draw(rc);
+	//m_damageFlash.Draw(rc);//HUDの上に重ねたいので、HUDのあとに移動
 	m_crosshair.Draw(rc);
-	m_weaponText.Draw(rc);
-	m_ammoText.Draw(rc);
+	//m_weaponText.Draw(rc);
+	//m_ammoText.Draw(rc);
 	if (m_hitTimer > 0.0f) {
 		m_hitText.Draw(rc);
 	}
 
-	//体力とダッシュ
-	m_hpBarBack.Draw(rc);
-	m_hpBar.Draw(rc);
-	m_dashBar.Draw(rc);
-	m_hpText.Draw(rc);
+	//体力とダッシュ（古いUI。PlayerHUDに置き換え）
+	//m_hpBarBack.Draw(rc);
+	//m_hpBar.Draw(rc);
+	//m_dashBar.Draw(rc);
+	//m_hpText.Draw(rc);
+	m_hud.Render(rc);
+
+	//赤い画面はHUDのあとに描く（あとに描いたものが上に重なる）
+	//→ゲームオーバーの薄い赤がHUDの上にかかり、その上に文字が出る
+	m_damageFlash.Draw(rc);
 
 	if (IsDown()) {
 		m_gameOverText.Draw(rc);

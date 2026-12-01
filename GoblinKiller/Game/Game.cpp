@@ -6,6 +6,7 @@
 #include "Boss.h"
 #include "Clear.h"
 #include "Title.h"
+#include "FireballManager.h"
 
 
 Game::~Game() {
@@ -22,6 +23,10 @@ Game::~Game() {
 		DeleteGO(m_arrowManager);
 		m_arrowManager = nullptr;
 	}
+	if (m_fireballManager != nullptr) {
+		DeleteGO(m_fireballManager);
+		m_fireballManager = nullptr;
+	}
 	if (m_boss != nullptr) {
 		DeleteGO(m_boss);
 		m_boss = nullptr;
@@ -34,8 +39,9 @@ bool Game::Start()
 	//レイトレーシングを切る（Drawしていないモデルが映り込んで残像になるのを防ぐ）
 	g_renderingEngine->DisableRaytracing();
 
-	//面を内向きにしたマップ（元のkarisute3.tkmは残してある。マップ作り直し時に戻す）
-	m_stageRender.Init("Assets/modelData/karisute3_inside.tkm");
+	//本マップ（洞窟の闘技場）。仮マップに戻すときは karisute3_inside.tkm
+	m_stageRender.Init("Assets/modelData/stage/cave_arena.tkm");
+	//m_stageRender.SetShadowCasterFlag(false);
 	m_stageRender.SetPosition(0.0f, 0.0f, 0.0f);
 	m_stageRender.Update();
 
@@ -51,6 +57,8 @@ bool Game::Start()
 	m_arrowManager = NewGO<ArrowManager>(0, "arrowManager");
 
 	m_enemyManager = NewGO<EnemyManager>(0, "enemyManager");
+
+	m_fireballManager = NewGO<FireballManager>(0, "fireballManager");
 
 	m_boss = NewGO<Boss>(0, "enemy");
 

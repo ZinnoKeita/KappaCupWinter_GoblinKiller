@@ -19,10 +19,13 @@ void RangedEnemy::InitStatus() {
 
 	m_AimTime = 0.8f;
 	m_recoveryTime = 1.2f;
-	m_arrowHeight = 120.0f;
+	m_arrowHeight = 130.0f;//弓を構える胸のあたり
 
-	m_boxHalfSize = Vector3(50.0f, 50.0f, 50.0f);
-	m_boxCenterHeight = 50.0f;
+	//モデル（高さ約162）に合わせた当たり判定
+	m_boxHalfSize = Vector3(45.0f, 81.0f, 45.0f);
+	m_boxCenterHeight = 81.0f;
+
+	m_modelPath = "Assets/modelData/minion/goblin_archer.tkm";
 
 
 }

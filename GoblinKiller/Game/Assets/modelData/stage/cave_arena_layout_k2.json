@@ -1,0 +1,1026 @@
+{
+  "map": "Cave_Arena",
+  "units": "K2Engine units (1 = 1cm). Y-up, entrance at +Z (as seen in-engine)",
+  "up_axis": "Y",
+  "handedness": "right",
+  "entrance_direction": "+Z",
+  "model": "cave_arena.tkm",
+  "bounds": {
+    "min": [
+      -3600,
+      0,
+      -3600
+    ],
+    "max": [
+      3600,
+      3200,
+      5900.0
+    ]
+  },
+  "spawns": {
+    "player": {
+      "position": [
+        0,
+        0,
+        5000
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "note": "通路の奥。闘技場に向かって歩いて入る"
+    },
+    "player_arena": {
+      "position": [
+        0,
+        0,
+        2200
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "note": "演出を飛ばして直接闘技場に出す場合"
+    },
+    "boss": {
+      "position": [
+        0,
+        0,
+        -1400
+      ],
+      "facing": [
+        0,
+        0,
+        1
+      ]
+    },
+    "boss_entrance_perch": {
+      "position": [
+        0,
+        2200,
+        -2400
+      ],
+      "note": "ボスが天井付近から降りてくる演出の開始位置の例"
+    }
+  },
+  "gameplay": {
+    "arena_radius": 2950.0,
+    "flat_floor_radius": 3000.0,
+    "ceiling_height_center": 3050.0,
+    "ceiling_height_at_wall": 2100.0,
+    "wall_height": 1700.0
+  },
+  "colliders": [
+    {
+      "type": "disc",
+      "name": "Arena_Floor",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 3000.0,
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "cylinder_inner",
+      "name": "Arena_Boundary",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 2950.0,
+      "height": 2000,
+      "note": "戦闘エリアの外周。+Z 方向の入口 (|x| < 4.5) は通過可能"
+    },
+    {
+      "type": "box",
+      "name": "Entrance_Tunnel_Walkable",
+      "center": [
+        0,
+        400.0,
+        4400.0
+      ],
+      "size": [
+        900.0,
+        800.0,
+        2800.0
+      ],
+      "note": "通路内の歩行可能範囲（内側）"
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_01",
+      "center": [
+        -672.9,
+        0,
+        2511.4
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_02",
+      "center": [
+        -1838.5,
+        0,
+        1838.5
+      ],
+      "radius": 130.0,
+      "height": 950.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_03",
+      "center": [
+        -2511.4,
+        0,
+        672.9
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_04",
+      "center": [
+        -2511.4,
+        0,
+        -672.9
+      ],
+      "radius": 130.0,
+      "height": 500.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_05",
+      "center": [
+        -1838.5,
+        0,
+        -1838.5
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_06",
+      "center": [
+        -672.9,
+        0,
+        -2511.4
+      ],
+      "radius": 130.0,
+      "height": 1200
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_07",
+      "center": [
+        672.9,
+        0,
+        -2511.4
+      ],
+      "radius": 130.0,
+      "height": 320.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_08",
+      "center": [
+        1838.5,
+        0,
+        -1838.5
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_09",
+      "center": [
+        2511.4,
+        0,
+        -672.9
+      ],
+      "radius": 130.0,
+      "height": 750.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_10",
+      "center": [
+        2511.4,
+        0,
+        672.9
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_11",
+      "center": [
+        1838.5,
+        0,
+        1838.5
+      ],
+      "radius": 130.0,
+      "height": 1400
+    },
+    {
+      "type": "cylinder",
+      "name": "Pillar_12",
+      "center": [
+        672.9,
+        0,
+        2511.4
+      ],
+      "radius": 130.0,
+      "height": 1600
+    },
+    {
+      "type": "capsule",
+      "name": "Fallen_Pillar_1",
+      "p0": [
+        -900,
+        100.0,
+        -1300
+      ],
+      "p1": [
+        -250.0,
+        100.0,
+        -1950.0
+      ],
+      "radius": 110.0
+    },
+    {
+      "type": "capsule",
+      "name": "Fallen_Pillar_2",
+      "p0": [
+        1250.0,
+        100.0,
+        400
+      ],
+      "p1": [
+        1550.0,
+        100.0,
+        1250.0
+      ],
+      "radius": 110.0
+    },
+    {
+      "type": "capsule",
+      "name": "Fallen_Pillar_3",
+      "p0": [
+        -1700,
+        100.0,
+        600
+      ],
+      "p1": [
+        -1100,
+        100.0,
+        950.0
+      ],
+      "radius": 110.0
+    },
+    {
+      "type": "ellipsoid",
+      "name": "Cover_Rock_1",
+      "center": [
+        600,
+        45.0,
+        -600
+      ],
+      "radii": [
+        260.0,
+        180.0,
+        220.0
+      ]
+    },
+    {
+      "type": "ellipsoid",
+      "name": "Cover_Rock_2",
+      "center": [
+        -1400,
+        60.0,
+        -400
+      ],
+      "radii": [
+        320.0,
+        240.0,
+        260.0
+      ]
+    },
+    {
+      "type": "ellipsoid",
+      "name": "Cover_Rock_3",
+      "center": [
+        300,
+        40.0,
+        1500
+      ],
+      "radii": [
+        240.0,
+        160.0,
+        300.0
+      ]
+    },
+    {
+      "type": "ellipsoid",
+      "name": "Cover_Rock_4",
+      "center": [
+        1800,
+        55.0,
+        -1200
+      ],
+      "radii": [
+        280.0,
+        220.0,
+        240.0
+      ]
+    },
+    {
+      "type": "ellipsoid",
+      "name": "Cover_Rock_5",
+      "center": [
+        -600,
+        35.0,
+        2100
+      ],
+      "radii": [
+        200.0,
+        140.0,
+        200.0
+      ]
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_01",
+      "center": [
+        2383.6,
+        0,
+        -1704.2
+      ],
+      "radius": 83.0,
+      "height": 314.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_02",
+      "center": [
+        -2528.9,
+        0,
+        -1373.1
+      ],
+      "radius": 83.0,
+      "height": 339.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_03",
+      "center": [
+        2402.7,
+        0,
+        1787.6
+      ],
+      "radius": 63.0,
+      "height": 230.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_04",
+      "center": [
+        1850.9,
+        0,
+        2290.0
+      ],
+      "radius": 78.0,
+      "height": 321.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_05",
+      "center": [
+        2384.1,
+        0,
+        1683.8
+      ],
+      "radius": 77.0,
+      "height": 435.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_06",
+      "center": [
+        1577.8,
+        0,
+        2515.6
+      ],
+      "radius": 69.0,
+      "height": 482.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_07",
+      "center": [
+        2895.9,
+        0,
+        -283.5
+      ],
+      "radius": 59.0,
+      "height": 217.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_08",
+      "center": [
+        494.8,
+        0,
+        -2931.9
+      ],
+      "radius": 67.0,
+      "height": 390.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_09",
+      "center": [
+        -2580.5,
+        0,
+        1292.4
+      ],
+      "radius": 77.0,
+      "height": 201.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_10",
+      "center": [
+        1442.0,
+        0,
+        -2572.0
+      ],
+      "radius": 48.0,
+      "height": 204.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_11",
+      "center": [
+        -1463.4,
+        0,
+        -2601.8
+      ],
+      "radius": 82.0,
+      "height": 436.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_12",
+      "center": [
+        -2935.3,
+        0,
+        33.6
+      ],
+      "radius": 48.0,
+      "height": 459.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_13",
+      "center": [
+        -1451.5,
+        0,
+        2622.5
+      ],
+      "radius": 67.0,
+      "height": 353.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_14",
+      "center": [
+        1368.5,
+        0,
+        -2575.5
+      ],
+      "radius": 59.0,
+      "height": 351.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_15",
+      "center": [
+        2884.4,
+        0,
+        112.6
+      ],
+      "radius": 72.0,
+      "height": 476.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_16",
+      "center": [
+        458.8,
+        0,
+        -2952.5
+      ],
+      "radius": 63.0,
+      "height": 397.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_17",
+      "center": [
+        -2660.1,
+        0,
+        -1362.2
+      ],
+      "radius": 49.0,
+      "height": 334.0
+    },
+    {
+      "type": "cylinder",
+      "name": "Stalagmite_18",
+      "center": [
+        2536.1,
+        0,
+        1568.2
+      ],
+      "radius": 49.0,
+      "height": 239.0
+    }
+  ],
+  "props": [
+    {
+      "name": "Pillar_01",
+      "kind": "pillar",
+      "position": [
+        -672.9,
+        0,
+        2511.4
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Pillar_02",
+      "kind": "pillar_broken",
+      "position": [
+        -1838.5,
+        0,
+        1838.5
+      ],
+      "height": 950.0
+    },
+    {
+      "name": "Pillar_03",
+      "kind": "pillar",
+      "position": [
+        -2511.4,
+        0,
+        672.9
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Pillar_04",
+      "kind": "pillar_broken",
+      "position": [
+        -2511.4,
+        0,
+        -672.9
+      ],
+      "height": 500.0
+    },
+    {
+      "name": "Pillar_05",
+      "kind": "pillar",
+      "position": [
+        -1838.5,
+        0,
+        -1838.5
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Pillar_06",
+      "kind": "pillar_broken",
+      "position": [
+        -672.9,
+        0,
+        -2511.4
+      ],
+      "height": 1200
+    },
+    {
+      "name": "Pillar_07",
+      "kind": "pillar_broken",
+      "position": [
+        672.9,
+        0,
+        -2511.4
+      ],
+      "height": 320.0
+    },
+    {
+      "name": "Pillar_08",
+      "kind": "pillar",
+      "position": [
+        1838.5,
+        0,
+        -1838.5
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Pillar_09",
+      "kind": "pillar_broken",
+      "position": [
+        2511.4,
+        0,
+        -672.9
+      ],
+      "height": 750.0
+    },
+    {
+      "name": "Pillar_10",
+      "kind": "pillar",
+      "position": [
+        2511.4,
+        0,
+        672.9
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Pillar_11",
+      "kind": "pillar_broken",
+      "position": [
+        1838.5,
+        0,
+        1838.5
+      ],
+      "height": 1400
+    },
+    {
+      "name": "Pillar_12",
+      "kind": "pillar",
+      "position": [
+        672.9,
+        0,
+        2511.4
+      ],
+      "height": 1600
+    },
+    {
+      "name": "Fallen_Pillar_1",
+      "kind": "cover",
+      "position": [
+        -575.0,
+        100.0,
+        -1625.0
+      ],
+      "yaw_deg": 135.0
+    },
+    {
+      "name": "Fallen_Pillar_2",
+      "kind": "cover",
+      "position": [
+        1400.0,
+        100.0,
+        825.0
+      ],
+      "yaw_deg": 19.4
+    },
+    {
+      "name": "Fallen_Pillar_3",
+      "kind": "cover",
+      "position": [
+        -1400.0,
+        100.0,
+        775.0
+      ],
+      "yaw_deg": 59.7
+    },
+    {
+      "name": "Entrance_Gate",
+      "kind": "gate",
+      "position": [
+        0,
+        0,
+        3236.7
+      ]
+    },
+    {
+      "name": "Cover_Rock_1",
+      "kind": "cover",
+      "position": [
+        600,
+        0,
+        -600
+      ]
+    },
+    {
+      "name": "Cover_Rock_2",
+      "kind": "cover",
+      "position": [
+        -1400,
+        0,
+        -400
+      ]
+    },
+    {
+      "name": "Cover_Rock_3",
+      "kind": "cover",
+      "position": [
+        300,
+        0,
+        1500
+      ]
+    },
+    {
+      "name": "Cover_Rock_4",
+      "kind": "cover",
+      "position": [
+        1800,
+        0,
+        -1200
+      ]
+    },
+    {
+      "name": "Cover_Rock_5",
+      "kind": "cover",
+      "position": [
+        -600,
+        0,
+        2100
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "name": "Crystal_Light_1",
+      "type": "point",
+      "position": [
+        2697.1,
+        210.0,
+        1290.6
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_2",
+      "type": "point",
+      "position": [
+        1735.6,
+        210.0,
+        2434.7
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_3",
+      "type": "point",
+      "position": [
+        -2295.8,
+        210.0,
+        1915.5
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_4",
+      "type": "point",
+      "position": [
+        -2987.2,
+        210.0,
+        128.6
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_5",
+      "type": "point",
+      "position": [
+        -2658.4,
+        210.0,
+        -1368.5
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_6",
+      "type": "point",
+      "position": [
+        -1192.5,
+        210.0,
+        -2741.9
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_7",
+      "type": "point",
+      "position": [
+        382.5,
+        210.0,
+        -2965.4
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_8",
+      "type": "point",
+      "position": [
+        2288.9,
+        210.0,
+        -1923.8
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Crystal_Light_9",
+      "type": "point",
+      "position": [
+        2884.4,
+        210.0,
+        -787.8
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.12
+      ],
+      "intensity": 3.0,
+      "range": 1800
+    },
+    {
+      "name": "Ceiling_Crystal_Light_1",
+      "type": "point",
+      "position": [
+        902.0,
+        2640.0,
+        -1273.0
+      ],
+      "color": [
+        1.0,
+        0.2,
+        0.15
+      ],
+      "intensity": 2.0,
+      "range": 1600
+    },
+    {
+      "name": "Ceiling_Crystal_Light_2",
+      "type": "point",
+      "position": [
+        -1846.0,
+        2533.0,
+        733.0
+      ],
+      "color": [
+        1.0,
+        0.2,
+        0.15
+      ],
+      "intensity": 2.0,
+      "range": 1600
+    },
+    {
+      "name": "Ceiling_Crystal_Light_3",
+      "type": "point",
+      "position": [
+        -1739.0,
+        2595.0,
+        -41.0
+      ],
+      "color": [
+        1.0,
+        0.2,
+        0.15
+      ],
+      "intensity": 2.0,
+      "range": 1600
+    },
+    {
+      "name": "Ceiling_Crystal_Light_4",
+      "type": "point",
+      "position": [
+        -1134.0,
+        2578.0,
+        1409.0
+      ],
+      "color": [
+        1.0,
+        0.2,
+        0.15
+      ],
+      "intensity": 2.0,
+      "range": 1600
+    },
+    {
+      "name": "Ceiling_Crystal_Light_5",
+      "type": "point",
+      "position": [
+        559.0,
+        2775.0,
+        -579.0
+      ],
+      "color": [
+        1.0,
+        0.2,
+        0.15
+      ],
+      "intensity": 2.0,
+      "range": 1600
+    },
+    {
+      "name": "Ambient",
+      "type": "ambient",
+      "color": [
+        0.11,
+        0.1,
+        0.12
+      ],
+      "intensity": 1.0
+    },
+    {
+      "name": "Arena_Center_Fill",
+      "type": "point",
+      "position": [
+        0,
+        1800,
+        0
+      ],
+      "color": [
+        0.55,
+        0.52,
+        0.58
+      ],
+      "intensity": 0.7,
+      "range": 4500
+    }
+  ],
+  "stats": {
+    "vertices": 21984,
+    "triangles": 41340
+  }
+}
