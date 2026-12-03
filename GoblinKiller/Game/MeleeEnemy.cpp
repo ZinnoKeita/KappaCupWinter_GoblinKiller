@@ -20,6 +20,9 @@ void MeleeEnemy::InitStatus() {
 
 	m_attackDamage = 15;
 
+	m_colliderRadius = 40.0f;
+	m_colliderHeight = 64.0f;
+
 	//m_modelPath = "Assets/modelData/Enemy/midoenemy.tkm";
 
 	//m_modelScale = Vector3(1.8f, 1.8f, 1.8f);
@@ -42,12 +45,15 @@ void MeleeEnemy::UpdateAI() {
 		Chase();
 		break;
 	case enState_Windup:
+		MoveWithCollision(Vector3::Zero);
 		Windup();
 		break;
 	case enState_Attack:
+		MoveWithCollision(Vector3::Zero);
 		Attack();
 		break;
 	case enState_Recovery:
+		MoveWithCollision(Vector3::Zero);
 		Recovery();
 		break;
 	default:
@@ -56,7 +62,7 @@ void MeleeEnemy::UpdateAI() {
 }
 
 void MeleeEnemy::Chase() {
-	float dt = g_gameTime->GetFrameDeltaTime();
+	//float dt = g_gameTime->GetFrameDeltaTime();
 
 	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0;
@@ -74,7 +80,8 @@ void MeleeEnemy::Chase() {
 		m_enemyState = enState_Windup;
 		return;
 	}
-	m_position += dir * (m_speed * dt);
+	//m_position += dir * (m_speed * dt);キャラコンに変更
+	MoveWithCollision(dir * m_speed);
 	
 }
 

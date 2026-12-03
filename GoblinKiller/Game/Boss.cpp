@@ -27,6 +27,9 @@ void Boss::InitStatus() {
 	//当たり判定はスケール1のときの大きさ×BOSS_SCALE
 	m_boxHalfSize = Vector3(120.0f, 194.0f, 120.0f) * BOSS_SCALE;
 	m_boxCenterHeight = 194.0f * BOSS_SCALE;
+
+	m_colliderRadius = 110.0f * BOSS_SCALE;
+	m_colliderHeight = 168.0f * BOSS_SCALE;
 }
 
 void Boss::UpdateAI() {

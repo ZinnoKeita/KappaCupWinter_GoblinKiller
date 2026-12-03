@@ -3,6 +3,10 @@
 #include "ArrowManager.h"
 #include "Player.h"
 
+namespace {
+	const float ARROW_START_MARGIN = 20.0f;
+}
+
 bool RangedEnemy::Start() {
 	Enemy::Start();
 	m_arrowManager = FindGO<ArrowManager>("arrowManager");
@@ -24,6 +28,9 @@ void RangedEnemy::InitStatus() {
 	//モデル（高さ約162）に合わせた当たり判定
 	m_boxHalfSize = Vector3(45.0f, 81.0f, 45.0f);
 	m_boxCenterHeight = 81.0f;
+
+	m_colliderRadius = 40.0f;
+	m_colliderHeight = 82.0f;
 
 	m_modelPath = "Assets/modelData/minion/goblin_archer.tkm";
 
@@ -51,12 +58,15 @@ void RangedEnemy::UpdateAI() {
 		Approach();
 		break;
 	case enState_Aim:
+		MoveWithCollision(Vector3::Zero);
 		Aim();
 		break;
 	case enState_Shoot:
+		MoveWithCollision(Vector3::Zero);
 		Shoot();
 		break;
 	case enState_Recovery:
+		MoveWithCollision(Vector3::Zero);
 		Recovery();
 		break;
 	default:
@@ -66,7 +76,7 @@ void RangedEnemy::UpdateAI() {
 }
 
 void RangedEnemy::Approach() {
-	float dt = g_gameTime->GetFrameDeltaTime();
+	//float dt = g_gameTime->GetFrameDeltaTime();
 
 	Vector3 ToPlayer = m_player->GetPosition() - m_position;
 	ToPlayer.y = 0.0f;
@@ -83,7 +93,8 @@ void RangedEnemy::Approach() {
 		m_enemyState = enState_Aim;
 		return;
 	}
-	m_position += dir * (dt * m_speed);
+	//m_position += dir * (dt * m_speed);キャラコンに変更
+	MoveWithCollision(dir * m_speed);
 }
 
 void RangedEnemy::Aim() {
@@ -106,6 +117,8 @@ void RangedEnemy::Shoot() {
 
 	Vector3 dir = target - start;
 	dir.Normalize();
+
+	start += dir * (m_colliderRadius + ARROW_START_MARGIN);
 
 	m_arrowManager->Fire(start, dir);
 

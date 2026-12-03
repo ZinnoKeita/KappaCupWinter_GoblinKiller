@@ -61,7 +61,7 @@
     <Filter Include="prompt\BOSS\BossSkills\Fireball">
       <UniqueIdentifier>{60e1ff6e-fc5f-48f4-833a-3ec0531c8cfb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="prompt\Enemys\MelleeEnemy\ArrowManager">
+    <Filter Include="prompt\Enemys\RangedEnemy\ArrowManager">
       <UniqueIdentifier>{5f099670-c424-49cc-a562-a8cac8e1ed96}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -91,7 +91,7 @@
       <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClCompile>
     <ClCompile Include="ArrowManager.cpp">
-      <Filter>prompt\Enemys\MelleeEnemy\ArrowManager</Filter>
+      <Filter>prompt\Enemys\RangedEnemy\ArrowManager</Filter>
     </ClCompile>
     <ClCompile Include="EnemyManager.cpp">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
@@ -154,7 +154,7 @@
       <Filter>prompt\Enemys\TankEnemy</Filter>
     </ClInclude>
     <ClInclude Include="ArrowManager.h">
-      <Filter>prompt\Enemys\MelleeEnemy\ArrowManager</Filter>
+      <Filter>prompt\Enemys\RangedEnemy\ArrowManager</Filter>
     </ClInclude>
     <ClInclude Include="EnemyManager.h">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>

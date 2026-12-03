@@ -2,8 +2,14 @@
 #include "Enemy.h"
 #include "Player.h"
 
+namespace {
+	const Vector3 HIDE_POSITION = { 0.0f, -10000.0f, 0.0f };
+	const float ENEMY_GRAVITY = 980.0f;
+}
+
 bool Enemy::Start() {
 	InitStatus();
+	m_charaCon.Init(m_colliderRadius, m_colliderHeight, HIDE_POSITION);
 	m_hp = m_maxHp;
 
 	m_modelRender.Init(m_modelPath);
@@ -83,12 +89,16 @@ void Enemy::Spawn(const Vector3& pos) {
 	m_modelRender.SetPosition(m_position);
 	m_modelRender.Update();
 
+	m_charaCon.SetPosition(m_position);
+	m_moveSpeed = Vector3::Zero;
+
 	Activate();
 
 }
 
 void Enemy::Despawn() {
 	Deactivate();
+	m_charaCon.SetPosition(HIDE_POSITION);
 }
 
 void Enemy::TakeDamage(int damage, float partRate) {
@@ -110,4 +120,20 @@ void Enemy::TakeDamage(int damage, float partRate) {
 	if (m_hp <= 0) {
 		OnDefeated();
 	}
+}
+
+void Enemy::MoveWithCollision(const Vector3&moveSpeed) {
+	m_moveSpeed.x = moveSpeed.x;
+	m_moveSpeed.z = moveSpeed.z;
+	
+	float dt = g_gameTime->GetFrameDeltaTime();
+	
+	if (m_charaCon.IsOnGround()) {
+		m_moveSpeed.y = 0.0f;
+	}
+	else
+	{
+		m_moveSpeed.y -= ENEMY_GRAVITY * dt;
+	}
+	m_position = m_charaCon.Execute(m_moveSpeed, dt);
 }

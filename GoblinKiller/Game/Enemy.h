@@ -31,6 +31,8 @@ protected:
 	virtual void OnDamaged(int finalDamage, float partRate) {}
 	virtual void OnDefeated() { Despawn(); }
 
+	virtual void MoveWithCollision(const Vector3& movespeed);
+
 protected:
 	ModelRender m_modelRender;
 	Player* m_player = nullptr;
@@ -47,5 +49,24 @@ protected:
 	Vector3 m_position = Vector3::Zero;
 
 	Quaternion m_rotation;
+
+	CharacterController m_charaCon;
+	float m_colliderRadius = 40.0f;
+	float m_colliderHeight = 20.0f;
+	Vector3 m_moveSpeed = Vector3::Zero;
+
+	enum EnAnimClip
+	{
+		enAnimClip_Idle,
+		enAnimClip_Walk,
+		enAnimClip_Attack,
+		enAnimClip_Death,
+		enAnimClip_Num
+	};
+
+	AnimationClip m_animClips;
+	const char* m_animPaths;
+
+	void PlayAnim(EnAnimClip);
 };
 

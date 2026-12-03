@@ -18,4 +18,7 @@ void TankEnemy::InitStatus() {
 	m_boxHalfSize = Vector3(80.0f, 107.0f, 80.0f);
 	m_boxCenterHeight = 107.0f;
 
+	m_colliderRadius = 70.0f;
+	m_colliderHeight = 74.0f;
+
 }
