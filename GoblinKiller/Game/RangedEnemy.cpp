@@ -34,6 +34,11 @@ void RangedEnemy::InitStatus() {
 
 	m_modelPath = "Assets/modelData/minion/goblin_archer.tkm";
 
+	m_animPaths[enAnimClip_Idle] = "Assets/modelData/minion/goblin_archer_idle.tka";
+	m_animPaths[enAnimClip_Walk] = "Assets/modelData/minion/goblin_archer_walk.tka";
+	m_animPaths[enAnimClip_Attack] = "Assets/modelData/minion/goblin_archer_shoot.tka";
+	m_animPaths[enAnimClip_Death] = "Assets/modelData/minion/goblin_archer_death.tka";
+
 
 }
 
@@ -49,7 +54,9 @@ void RangedEnemy::UpdateAI() {
 	if (m_arrowManager == nullptr) {
 		return;
 	}
+	
 	if (m_player->IsDown()) {
+		PlayAnim(enAnimClip_Idle);
 		return;
 	}
 	switch (m_enemyState)
@@ -76,6 +83,8 @@ void RangedEnemy::UpdateAI() {
 }
 
 void RangedEnemy::Approach() {
+
+	PlayAnim(enAnimClip_Walk);
 	//float dt = g_gameTime->GetFrameDeltaTime();
 
 	Vector3 ToPlayer = m_player->GetPosition() - m_position;
@@ -98,6 +107,7 @@ void RangedEnemy::Approach() {
 }
 
 void RangedEnemy::Aim() {
+	PlayAnim(enAnimClip_Attack);
 	float dt = g_gameTime->GetFrameDeltaTime();
 
 	m_timer += dt;

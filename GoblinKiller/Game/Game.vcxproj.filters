@@ -64,6 +64,9 @@
     <Filter Include="prompt\Enemys\RangedEnemy\ArrowManager">
       <UniqueIdentifier>{5f099670-c424-49cc-a562-a8cac8e1ed96}</UniqueIdentifier>
     </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Tornado">
+      <UniqueIdentifier>{37fe39fa-d86a-4cb5-a940-d290170fafad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp" />
@@ -126,8 +129,13 @@
     <ClCompile Include="BossSkill_Fireball.cpp">
       <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
     </ClCompile>
-    <ClCompile Include="TornadoManager.cpp" />
     <ClCompile Include="PlayerHUD.cpp" />
+    <ClCompile Include="BossSkill_Tornado.cpp">
+      <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClCompile>
+    <ClCompile Include="TornadoManager.cpp">
+      <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -189,7 +197,12 @@
     <ClInclude Include="BossSkill_Fireball.h">
       <Filter>prompt\BOSS\BossSkills\Fireball</Filter>
     </ClInclude>
-    <ClInclude Include="TornadoManager.h" />
     <ClInclude Include="PlayerHUD.h" />
+    <ClInclude Include="BossSkill_Tornado.h">
+      <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClInclude>
+    <ClInclude Include="TornadoManager.h">
+      <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

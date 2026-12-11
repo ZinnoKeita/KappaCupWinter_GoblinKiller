@@ -41,6 +41,14 @@ private:
 	void InitGunModel();
 	void UpdateGunModel();
 
+	//銃のアニメの番号
+	enum EnGunAnim {
+		enGunAnim_Fire,//撃つ
+		enGunAnim_Reload,//リロード
+		enGunAnim_Num
+	};
+	void PlayGunAnim(EnGunAnim anim);//今持っている銃のアニメを最初から流す
+
 private:
 	CharacterController m_charaCon;//キャラコン
 	Vector3 m_position = Vector3::Zero;//足元の位置
@@ -87,6 +95,7 @@ private:
 	ModelRender m_Sniper;*/
 
 	ModelRender m_gunModel[3];
+	AnimationClip m_gunAnimClips[3][enGunAnim_Num];//銃ごとの撃つ・リロードのアニメ
 	float m_recoil = 0.0f;
 
 	FontRender m_retryText;

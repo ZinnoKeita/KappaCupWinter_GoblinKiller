@@ -5,6 +5,9 @@
 namespace {
 	const Vector3 HIDE_POSITION = { 0.0f, -10000.0f, 0.0f };
 	const float ENEMY_GRAVITY = 980.0f;
+	const float ANIM_INTERPOLATE_TIME = 0.2f;
+
+	const float DEATH_TIME = 2.0f;//デスアニメーション
 }
 
 bool Enemy::Start() {
@@ -12,7 +15,23 @@ bool Enemy::Start() {
 	m_charaCon.Init(m_colliderRadius, m_colliderHeight, HIDE_POSITION);
 	m_hp = m_maxHp;
 
-	m_modelRender.Init(m_modelPath);
+	if (m_animPaths[enAnimClip_Idle] != nullptr) {
+		for (int i = 0;i < enAnimClip_Num;i++) {
+			m_animClips[i].Load(m_animPaths[i]);
+		}
+
+		m_animClips[enAnimClip_Idle].SetLoopFlag(true);
+		m_animClips[enAnimClip_Walk].SetLoopFlag(true);
+		m_animClips[enAnimClip_Attack].SetLoopFlag(false);
+		m_animClips[enAnimClip_Death].SetLoopFlag(false);
+
+		m_modelRender.Init(m_modelPath, m_animClips, enAnimClip_Num);
+	}
+	else {
+		m_modelRender.Init(m_modelPath);
+	}
+
+	//m_modelRender.Init(m_modelPath);
 	m_modelRender.SetScale(m_modelScale);
 	m_modelRender.SetPosition(m_position);
 	m_modelRender.Update();
@@ -25,6 +44,16 @@ bool Enemy::Start() {
 }
 
 void Enemy::Update() {
+	float dt = g_gameTime->GetFrameDeltaTime();
+	if (m_isDying) {
+		m_deathTimer += dt;
+		if (m_deathTimer >= DEATH_TIME) {
+			Despawn();
+		}
+		m_modelRender.Update();
+		return;
+	}
+
 	UpdateAI();
 
 	m_modelRender.SetPosition(m_position);
@@ -80,7 +109,7 @@ bool Enemy::IntersectRay(const Vector3& origin, const Vector3& dir,
 }
 
 void Enemy::Spawn(const Vector3& pos) {
-
+	m_isDying = false;
 	m_position = pos;
 	m_hp = m_maxHp;
 
@@ -136,4 +165,19 @@ void Enemy::MoveWithCollision(const Vector3&moveSpeed) {
 		m_moveSpeed.y -= ENEMY_GRAVITY * dt;
 	}
 	m_position = m_charaCon.Execute(m_moveSpeed, dt);
+}
+
+void Enemy::PlayAnim(EnAnimClip clip) {
+	if (m_animPaths[enAnimClip_Idle] == nullptr) {
+		return;
+	}
+	m_modelRender.PlayAnimation(clip, ANIM_INTERPOLATE_TIME);
+}
+
+void Enemy::OnDefeated() {
+	m_isDying = true;
+	m_deathTimer = 0.0f;
+	m_modelRender.PlayAnimation(enAnimClip_Death, ANIM_INTERPOLATE_TIME);
+
+	m_charaCon.SetPosition(HIDE_POSITION);
 }

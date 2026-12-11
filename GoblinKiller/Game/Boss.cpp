@@ -4,6 +4,7 @@
 #include "BossSkill_Thunder.h"
 #include "BossSkill_Summon.h"
 #include "BossSkill_Fireball.h"
+#include "BossSkill_Tornado.h"
 
 namespace {
 	const float IDLE_TIME = 2.0f;
@@ -109,6 +110,7 @@ bool Boss::Start() {
 	m_skills.push_back(std::make_unique<BossSkill_Thunder>());
 	m_skills.push_back(std::make_unique<BossSkill_Summon>());
 	m_skills.push_back(std::make_unique<BossSkill_Fireball>());
+	m_skills.push_back(std::make_unique<BossSkill_Tornado>());
 
 	for (auto& skill : m_skills) {
 		skill->Init(this);

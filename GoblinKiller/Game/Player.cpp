@@ -44,16 +44,35 @@ namespace {
 	const float GUN_OFFSET_RIGHT = 20.0f;//視線から見て右へのずれ
 	const float GUN_OFFSET_UP = -25.0f;//視線から見て下へのずれ
 	const float GUN_OFFSET_FORWARD = 50.0f;//視線から見て前へのずれ
-	const float GUN_SCALE = 2.5f;//銃の大きさ
-	const float GUN_MODEL_YAW_DEG = -90.0f;//モデルの向きの修正
+	//const float GUN_SCALE = 2.5f;//銃の大きさ
+	//const float GUN_MODEL_YAW_DEG = -90.0f;//モデルの向きの修正
+	const float GUN_SCALE = 0.7f;//銃の大きさ（新モデルはスケール1で長さ約110〜160あるので小さくする）
+	const float GUN_MODEL_YAW_DEG = 0.0f;//モデルの向きの修正（新モデルは最初から銃口が+Zを向いているので回さない）
 	const float GUN_RECOIL_DISTANCE = 8.0f;
 	const float GUN_RECOIL_RECOVER = 12.0f;
 
 	//武器ごとの銃のモデル
+	//const char* GUN_MODEL_PATHS[3] = {
+	//	"Assets/modelData/ak4.tkm",
+	//	"Assets/modelData/shotgun.tkm",
+	//	"Assets/modelData/suna2.tkm",
+	//};
 	const char* GUN_MODEL_PATHS[3] = {
-		"Assets/modelData/ak4.tkm",
-		"Assets/modelData/shotgun.tkm",
-		"Assets/modelData/suna2.tkm",
+		"Assets/modelData/weapon/assault/weapon_assault.tkm",
+		"Assets/modelData/weapon/shotgun/weapon_shotgun.tkm",
+		"Assets/modelData/weapon/sniper/weapon_sniper.tkm",
+	};
+
+	//武器ごとの銃のアニメーション（長さは連射間隔・リロード時間と同じに作ってある）
+	const char* GUN_FIRE_ANIM_PATHS[3] = {
+		"Assets/modelData/weapon/assault/weapon_assault_fire.tka",
+		"Assets/modelData/weapon/shotgun/weapon_shotgun_fire.tka",
+		"Assets/modelData/weapon/sniper/weapon_sniper_fire.tka",
+	};
+	const char* GUN_RELOAD_ANIM_PATHS[3] = {
+		"Assets/modelData/weapon/assault/weapon_assault_reload.tka",
+		"Assets/modelData/weapon/shotgun/weapon_shotgun_reload.tka",
+		"Assets/modelData/weapon/sniper/weapon_sniper_reload.tka",
 	};
 
 
@@ -236,6 +255,7 @@ void Player::Update() {
 	if (g_pad[0]->IsPress(enButtonRB2) && m_fireTimer <= 0.0f && !m_isReloading) {
 		if (m_ammo[m_weaponNo] > 0) {
 			Fire();
+			PlayGunAnim(enGunAnim_Fire);
 			m_recoil = 1.0f;
 			m_ammo[m_weaponNo]--;//１発消費
 			m_fireTimer = WEAPONS[m_weaponNo].fireInterval;
@@ -426,7 +446,20 @@ void Player::StartReload() {
 	}
 	m_isReloading = true;
 	m_reloadTimer = WEAPONS[m_weaponNo].reloadTime;
+	PlayGunAnim(enGunAnim_Reload);
 	UpdateAmmoText();
+}
+
+void Player::PlayGunAnim(EnGunAnim anim) {
+	//エンジンは「今と同じアニメ」を流そうとすると何もしないので、
+	//連射のたびに撃つアニメを最初からにするため、一度もう片方に切り替えてから流す
+	//（補間時間0なので、もう片方のアニメは画面には出ない）
+	int other = enGunAnim_Fire;
+	if (anim == enGunAnim_Fire) {
+		other = enGunAnim_Reload;
+	}
+	m_gunModel[m_weaponNo].PlayAnimation(other, 0.0f);
+	m_gunModel[m_weaponNo].PlayAnimation(anim, 0.0f);
 }
 
 void Player::UpdateReload() {
@@ -569,7 +602,14 @@ void Player::UpdateHpUI() {
 
 void Player::InitGunModel() {
 	for (int i = 0;i < 3;i++) {
-		m_gunModel[i].Init(GUN_MODEL_PATHS[i]);
+		//撃つ・リロードのアニメを読み込む（どちらも1回だけ流す）
+		m_gunAnimClips[i][enGunAnim_Fire].Load(GUN_FIRE_ANIM_PATHS[i]);
+		m_gunAnimClips[i][enGunAnim_Fire].SetLoopFlag(false);
+		m_gunAnimClips[i][enGunAnim_Reload].Load(GUN_RELOAD_ANIM_PATHS[i]);
+		m_gunAnimClips[i][enGunAnim_Reload].SetLoopFlag(false);
+
+		//m_gunModel[i].Init(GUN_MODEL_PATHS[i]);
+		m_gunModel[i].Init(GUN_MODEL_PATHS[i], m_gunAnimClips[i], enGunAnim_Num);
 		m_gunModel[i].SetShadowCasterFlag(false);
 		m_gunModel[i].SetScale(GUN_SCALE, GUN_SCALE, GUN_SCALE);
 	}
@@ -606,6 +646,14 @@ void Player::UpdateGunModel() {
 	m_gunModel[m_weaponNo].SetPosition(gunPos);
 	m_gunModel[m_weaponNo].SetRotation(qRot);
 	m_gunModel[m_weaponNo].Update();
+
+	//持っていない銃もUpdateしてアニメを進めておく
+	//（進めないと、リロード途中で持ち替えた銃に戻したとき、途中から続きが流れてしまう）
+	for (int i = 0;i < 3;i++) {
+		if (i != m_weaponNo) {
+			m_gunModel[i].Update();
+		}
+	}
 
 }
 

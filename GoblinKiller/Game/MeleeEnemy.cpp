@@ -12,6 +12,12 @@ void MeleeEnemy::InitStatus() {
 
 	m_modelPath = "Assets/modelData/minion/goblin_melee.tkm";
 
+	m_animPaths[enAnimClip_Idle] = "Assets/modelData/minion/goblin_melee_idle.tka";
+	m_animPaths[enAnimClip_Walk] = "Assets/modelData/minion/goblin_melee_walk.tka";
+	m_animPaths[enAnimClip_Attack] = "Assets/modelData/minion/goblin_melee_attack.tka";
+	m_animPaths[enAnimClip_Death] = "Assets/modelData/minion/goblin_melee_death.tka";
+
+
 	m_speed = 230.0f;
 	m_attackRange = 110.0f;
 
@@ -36,7 +42,13 @@ void MeleeEnemy::OnSpawn() {
 }
 
 void MeleeEnemy::UpdateAI() {
-	if (m_player == nullptr || m_player->IsDown()) {
+	if (m_player == nullptr) {
+		return;
+	}
+
+	
+	if (m_player->IsDown()) {
+		PlayAnim(enAnimClip_Idle);
 		return;
 	}
 	switch (m_enemyState)
@@ -63,6 +75,7 @@ void MeleeEnemy::UpdateAI() {
 
 void MeleeEnemy::Chase() {
 	//float dt = g_gameTime->GetFrameDeltaTime();
+	PlayAnim(enAnimClip_Walk);
 
 	Vector3 toPlayer = m_player->GetPosition() - m_position;
 	toPlayer.y = 0;
@@ -86,8 +99,8 @@ void MeleeEnemy::Chase() {
 }
 
 void MeleeEnemy::Windup() {
+	PlayAnim(enAnimClip_Attack);
 	float dt = g_gameTime->GetFrameDeltaTime();
-	
 
 	m_timer += dt;
 	if (m_timer >= m_windupTime) {

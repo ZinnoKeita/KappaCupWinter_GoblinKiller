@@ -29,7 +29,7 @@ protected:
 	virtual void UpdateAI() = 0;
 
 	virtual void OnDamaged(int finalDamage, float partRate) {}
-	virtual void OnDefeated() { Despawn(); }
+	virtual void OnDefeated(); //{ Despawn(); }
 
 	virtual void MoveWithCollision(const Vector3& movespeed);
 
@@ -64,9 +64,13 @@ protected:
 		enAnimClip_Num
 	};
 
-	AnimationClip m_animClips;
-	const char* m_animPaths;
+	AnimationClip m_animClips[enAnimClip_Num];
+	const char* m_animPaths[enAnimClip_Num]={ nullptr };
 
 	void PlayAnim(EnAnimClip);
+
+	bool m_isDying = false;
+	float m_deathTimer = 0.0f;
+
 };
 

@@ -6,12 +6,14 @@ namespace {
 	const float ARROW_SPEED = 900.0f;
 	const float ARROW_LIFETIME = 3.0f;
 	const int ARROW_DAMAGE = 10;
-	const float ARROW_SCALE = 0.2f;
+	//const float ARROW_SCALE = 0.2f;
+	const float ARROW_SCALE = 1.0f;//矢のモデル（長さ約63）はそのままの大きさで使う
 }
 
 bool ArrowManager::Start() {
 	for (int i = 0;i < MAX_ARROW;i++) {
-		m_models[i].Init("Assets/modelData/Bullet.tkm");
+		//m_models[i].Init("Assets/modelData/Bullet.tkm");
+		m_models[i].Init("Assets/modelData/minion/goblin_arrow.tkm");
 		m_models[i].SetScale(ARROW_SCALE, ARROW_SCALE, ARROW_SCALE);
 		m_models[i].SetShadowCasterFlag(false);
 		m_arrows[i].active = false;
@@ -34,6 +36,15 @@ void ArrowManager::Fire(const Vector3& start, const Vector3& dir) {
 		m_arrows[i].LifeTime = ARROW_LIFETIME;
 		m_arrows[i].dir = dir;
 		m_arrows[i].dir.Normalize();
+
+		//矢のモデルは+Zを向いているので、+Zを飛ぶ方向に向ける回転を作る
+		//矢はまっすぐ飛ぶので、向きは撃ったときに1回入れるだけでいい
+		Quaternion rot;
+		rot.SetRotation(Vector3::AxisZ, m_arrows[i].dir);
+		m_models[i].SetRotation(rot);
+		//プールのモデルには前に使ったときの位置が残っているので、ここで今の位置に合わせる
+		m_models[i].SetPosition(m_arrows[i].pos);
+		m_models[i].Update();
 		return;
 	}
 	

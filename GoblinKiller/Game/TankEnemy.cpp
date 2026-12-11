@@ -14,6 +14,12 @@ void TankEnemy::InitStatus() {
 
 	//専用モデル（高さ約215）。モデル自体が大きいのでスケールは1のまま
 	m_modelPath = "Assets/modelData/minion/goblin_tank.tkm";
+
+	m_animPaths[enAnimClip_Idle] = "Assets/modelData/minion/goblin_tank_idle.tka";
+	m_animPaths[enAnimClip_Walk] = "Assets/modelData/minion/goblin_tank_walk.tka";
+	m_animPaths[enAnimClip_Attack] = "Assets/modelData/minion/goblin_tank_attack.tka";
+	m_animPaths[enAnimClip_Death] = "Assets/modelData/minion/goblin_tank_death.tka";
+
 	m_modelScale = Vector3::One;
 	m_boxHalfSize = Vector3(80.0f, 107.0f, 80.0f);
 	m_boxCenterHeight = 107.0f;
