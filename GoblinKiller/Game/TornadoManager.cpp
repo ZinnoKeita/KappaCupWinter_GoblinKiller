@@ -12,22 +12,36 @@ namespace {
 	const float TORNADO_LIFETIME = 8.0f;
 	const float TORNADO_RADIUS = 120.0f;
 	const int TORNADO_DAMAGE = 15;
-	//const float TORNADO_SCALE = 1.0f;
-	//entyuu.tkmは横に大きいので、太さと高さを別々にする（雷の柱は太さ0.6で半径約250）
-	//const float TORNADO_WIDTH_SCALE = 0.3f;//太さ（当たり判定の半径120くらいに見える）
-	//const float TORNADO_HEIGHT_SCALE = 1.0f;//高さ
-	//entyuu.tkmはスケール1で半径約1970・高さ約1970ある
-	const float TORNADO_WIDTH_SCALE = 0.12f;//太さ（1970×0.06で半径約120＝当たり判定と同じ）
-	const float TORNADO_HEIGHT_SCALE = 1.0f;//高さ（1970×0.2で約400）
-	const float TORNADO_SPIN_SPEED = 6.0f;//見た目を回す速さ（1秒に何ラジアン）
+
+	//見た目（エフェクトの竜巻はスケール1で半径約250・高さ約600）
+	const float TORNADO_WIDTH_SCALE = 1.0f; //太さ（半径約250）
+	const float TORNADO_HEIGHT_SCALE = 3.0f;//高さ（約1800）
+	const float TORNADO_SPIN_SPEED = 6.0f;  //見た目を回す速さ（1秒に何ラジアン）
+
+	//層ごとのモデル・色・濃さ・回す速さの倍率・模様を流す速さ
+	struct TornadoLayerData {
+		const char* path;
+		Vector3 color;
+		float alpha;
+		float spinRate;
+		float scrollSpeed;
+	};
+	const TornadoLayerData TORNADO_LAYERS[TornadoManager::LAYER_NUM] = {
+		{ "Assets/effect/BossSkill/Tornado/tornado_base.tkm",  { 0.9f, 0.7f, 0.5f }, 0.8f, 0.5f, 0.3f },//足元の砂ぼこり
+		{ "Assets/effect/BossSkill/Tornado/tornado_inner.tkm", { 1.6f, 1.7f, 1.9f }, 0.9f, 1.5f, 1.2f },//中心の芯
+		{ "Assets/effect/BossSkill/Tornado/tornado_outer.tkm", { 1.0f, 1.1f, 1.3f }, 0.7f, 1.0f, 0.8f },//外側の風
+		{ "Assets/effect/BossSkill/Tornado/tornado_smoke.tkm", { 0.5f, 0.5f, 0.6f }, 0.5f, 0.7f, 0.4f },//まわりの煙
+	};
 }
 
 bool TornadoManager::Start() {
 	for (int i = 0;i < MAX_TORNADO;i++) {
-		m_modelTornado[i].Init("Assets/modelData/entyuu.tkm");
-		//m_modelTornado[i].SetScale(TORNADO_SCALE, TORNADO_SCALE, TORNADO_SCALE);
-		m_modelTornado[i].SetScale(TORNADO_WIDTH_SCALE, TORNADO_HEIGHT_SCALE, TORNADO_WIDTH_SCALE);
-		m_modelTornado[i].SetShadowCasterFlag(false);
+		for (int layer = 0;layer < LAYER_NUM;layer++) {
+			EffectModel& model = m_modelTornado[i][layer];
+			model.Init(TORNADO_LAYERS[layer].path);
+			model.SetScale(TORNADO_WIDTH_SCALE, TORNADO_HEIGHT_SCALE, TORNADO_WIDTH_SCALE);
+			model.SetColor(TORNADO_LAYERS[layer].color, TORNADO_LAYERS[layer].alpha);
+		}
 		m_tornados[i].active = false;
 	}
 	m_player = FindGO<Player>("player");
@@ -79,12 +93,18 @@ Vector3 TornadoManager::CalcSpiralPos(const Tornados& tornado) const {
 }
 
 void TornadoManager::UpdateModel(int no) {
-	//見た目をくるくる回す
-	Quaternion rot;
-	rot.SetRotationY(m_tornados[no].rotate);
-	m_modelTornado[no].SetPosition(m_tornados[no].pos);
-	m_modelTornado[no].SetRotation(rot);
-	m_modelTornado[no].Update();
+	//見た目をくるくる回す（層ごとに速さを変えると、うずを巻いて見える）
+	for (int layer = 0;layer < LAYER_NUM;layer++) {
+		const TornadoLayerData& data = TORNADO_LAYERS[layer];
+		Quaternion rot;
+		rot.SetRotationY(m_tornados[no].rotate * data.spinRate);
+		EffectModel& model = m_modelTornado[no][layer];
+		model.SetPosition(m_tornados[no].pos);
+		model.SetRotation(rot);
+		//模様を上に流す（rotateは時間と一緒に増えるので、時間の代わりに使う）
+		model.SetUVOffset(0.0f, -m_tornados[no].rotate / TORNADO_SPIN_SPEED * data.scrollSpeed);
+		model.Update();
+	}
 }
 
 void TornadoManager::Update() {
@@ -93,6 +113,7 @@ void TornadoManager::Update() {
 	}
 
 	float dt = g_gameTime->GetFrameDeltaTime();
+	float maxVolume = 0.0f;//一番近い竜巻の音の大きさ
 	for (int i = 0;i < MAX_TORNADO;i++) {
 		if (!m_tornados[i].active) {
 			continue;
@@ -133,20 +154,36 @@ void TornadoManager::Update() {
 			Vector3 diff = m_player->GetPosition() - m_tornados[i].pos;
 			diff.y = 0.0f;
 			if (diff.Length() <= TORNADO_RADIUS) {
-				m_player->TakeDamage(TORNADO_DAMAGE);
+				m_player->TakeDamage(static_cast<int>(TORNADO_DAMAGE * m_damageRate + 0.5f));
 			}
 		}
 
 		//見た目
 		m_tornados[i].rotate += TORNADO_SPIN_SPEED * dt;
 		UpdateModel(i);
+
+		float volume = SoundManager::CalcDistanceRate(m_tornados[i].pos);
+		if (volume > maxVolume) {
+			maxVolume = volume;
+		}
+	}
+
+	//竜巻が1つでも出ていたら鳴らす。全部消えたら止める
+	if (maxVolume > 0.0f) {
+		m_tornadoSE.Play(enSE_TornadoLoop, maxVolume);
+		m_tornadoSE.SetVolume(maxVolume);
+	}
+	else {
+		m_tornadoSE.Stop();
 	}
 }
 
 void TornadoManager::Render(RenderContext& rc) {
 	for (int i = 0;i < MAX_TORNADO;i++) {
 		if (m_tornados[i].active) {
-			m_modelTornado[i].Draw(rc);
+			for (int layer = 0;layer < LAYER_NUM;layer++) {
+				m_modelTornado[i][layer].Draw(rc);
+			}
 		}
 	}
 }

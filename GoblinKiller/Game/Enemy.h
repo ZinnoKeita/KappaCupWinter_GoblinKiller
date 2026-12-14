@@ -14,10 +14,15 @@ public:
 
 	void SetPosition(const Vector3& pos) { m_position = pos; }
 	const Vector3& GetPosition() const { return m_position; }
-	bool IsDefeated() const { return m_hp <= 0; }
+	//倒されたか（ボスは体力が0になってもコアを壊すまで倒されていないので、overrideする）
+	virtual bool IsDefeated() const { return m_hp <= 0; }
+	//弱点（ボスのコア）が出ていて、弾が弱点にだけ当たる状態か（武器ごとにダメージの倍率を変えるため）
+	virtual bool IsCoreExposed() const { return false; }
 
 	virtual bool IntersectRay(const Vector3& origin, const Vector3& dir,
 		float& dist, float& partRate)const;
+	//レイがコアに当たるか（当たった場所に紫のエフェクトを出すため。コアがない敵はいつもfalse）
+	virtual bool IntersectCore(const Vector3& origin, const Vector3& dir, float& dist)const { return false; }
 	void TakeDamage(int damage, float partRate = 1.0f);
 
 	void Spawn(const Vector3& pos);
@@ -27,6 +32,7 @@ public:
 protected:
 	virtual void InitStatus() = 0;
 	virtual void UpdateAI() = 0;
+	virtual void InitModel();//アニメーションの数が違う敵（ボス）はoverrideする
 
 	virtual void OnDamaged(int finalDamage, float partRate) {}
 	virtual void OnDefeated(); //{ Despawn(); }

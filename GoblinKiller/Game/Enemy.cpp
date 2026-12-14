@@ -15,6 +15,20 @@ bool Enemy::Start() {
 	m_charaCon.Init(m_colliderRadius, m_colliderHeight, HIDE_POSITION);
 	m_hp = m_maxHp;
 
+	InitModel();
+
+	m_modelRender.SetScale(m_modelScale);
+	m_modelRender.SetPosition(m_position);
+	m_modelRender.Update();
+
+	m_player = FindGO<Player>("player");
+
+	Deactivate();
+	return true;
+
+}
+
+void Enemy::InitModel() {
 	if (m_animPaths[enAnimClip_Idle] != nullptr) {
 		for (int i = 0;i < enAnimClip_Num;i++) {
 			m_animClips[i].Load(m_animPaths[i]);
@@ -30,17 +44,6 @@ bool Enemy::Start() {
 	else {
 		m_modelRender.Init(m_modelPath);
 	}
-
-	//m_modelRender.Init(m_modelPath);
-	m_modelRender.SetScale(m_modelScale);
-	m_modelRender.SetPosition(m_position);
-	m_modelRender.Update();
-
-	m_player = FindGO<Player>("player");
-
-	Deactivate();
-	return true;
-
 }
 
 void Enemy::Update() {

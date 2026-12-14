@@ -12,7 +12,6 @@ namespace {
 
 bool ArrowManager::Start() {
 	for (int i = 0;i < MAX_ARROW;i++) {
-		//m_models[i].Init("Assets/modelData/Bullet.tkm");
 		m_models[i].Init("Assets/modelData/minion/goblin_arrow.tkm");
 		m_models[i].SetScale(ARROW_SCALE, ARROW_SCALE, ARROW_SCALE);
 		m_models[i].SetShadowCasterFlag(false);

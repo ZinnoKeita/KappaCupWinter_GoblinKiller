@@ -1,4 +1,6 @@
 #pragma once
+#include "EffectModel.h"
+#include "SoundManager.h"
 
 class Player;
 class TornadoManager:public IGameObject
@@ -9,6 +11,10 @@ public:
 	void SpawnHoming(Vector3 position);
 	void Update();
 	void Render(RenderContext& rc);
+	//ダメージの倍率（ボスの最後のあがき中は上げる）
+	void SetDamageRate(float rate) { m_damageRate = rate; }
+
+	static const int LAYER_NUM = 4;//見た目の層の数（砂ぼこり・芯・風・煙）
 
 private:
 	static const int MAX_TORNADO = 6;
@@ -36,8 +42,10 @@ private:
 	//no番目のモデルに位置・回転を入れて更新する
 	void UpdateModel(int no);
 
-	ModelRender m_modelTornado[MAX_TORNADO];
+	EffectModel m_modelTornado[MAX_TORNADO][LAYER_NUM];//竜巻1個は4枚の層を重ねて作る
 	Tornados m_tornados[MAX_TORNADO];
+	LoopSE m_tornadoSE;//竜巻が出ている間の音（何個出ていても1つだけ鳴らす）
+	float m_damageRate = 1.0f;//ダメージの倍率
 
 	Player* m_player = nullptr;
 };

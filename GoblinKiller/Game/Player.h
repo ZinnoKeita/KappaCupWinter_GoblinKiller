@@ -1,6 +1,8 @@
 #pragma once
 #include "BulletManager.h"
 #include "PlayerHUD.h"
+#include "HitEffectManager.h"
+#include "MuzzleFlash.h"
 class Player : public IGameObject
 {
 public:
@@ -16,13 +18,16 @@ public:
 	void Render(RenderContext& rc)override;
 
 	void TakeDamage(int damage);
+	void Kill();//無敵時間やダッシュ中でも、必ず倒れる（ボスの自爆）
 	bool IsDown()const { return m_hp <= 0; }
 	int GetHp()const { return m_hp; }
+	bool IsGameOverReady()const;//倒れる演出が終わって、ゲームオーバー画面に移ってよいか
 
 private:
 	void Look();
 	void Move();
 	void UpdateCamera();
+	void UpdateDownCamera();//倒れたときのカメラ（ひざをつく→横に倒れる）
 
 	void Fire();//射撃
 
@@ -58,15 +63,16 @@ private:
 	float m_pitch = 0.0f;//上下の角度
 
 	SpriteRender m_crosshair;//標準
-	FontRender m_hitText;//命中表示
 	Vector3 m_eyePos = Vector3::Zero;//目の位置
 	float m_fireTimer = 0.0f;//次に打てるまでの時間
-	float m_hitTimer = 0.0f;//命中表示の残り時間
 
 	int m_weaponNo = 0;//今持っている武器の番号
 	FontRender m_weaponText;//武器名の表示
 
 	BulletManager m_bulletManager;//オブジェクトプール用
+	HitEffectManager m_hitEffect;//弾が当たった場所のエフェクト
+	MuzzleFlash m_muzzleFlash;//銃口の光と煙・火花
+	Vector3 m_muzzlePos = Vector3::Zero;//今持っている銃の銃口の位置（銃を動かすたびに計算する）
 
 	int m_ammo[3] = { 0,0,0 };//武器ごとの残弾（武器の数と同じ３つ）
 	bool m_isReloading = false;//リロード中かの判定
@@ -87,7 +93,10 @@ private:
 	SpriteRender m_dashBar;
 	SpriteRender m_damageFlash;
 	FontRender m_hpText;
-	FontRender m_gameOverText;
+
+	float m_downTimer = 0.0f;//倒れてからの時間
+	float m_downStartPitch = 0.0f;//倒れた瞬間の上下の角度
+	SpriteRender m_fadeSprite;//倒れたあと画面を暗くする黒い画像
 
 	//銃のモデル
 	/*ModelRender m_Rifle;
@@ -97,8 +106,6 @@ private:
 	ModelRender m_gunModel[3];
 	AnimationClip m_gunAnimClips[3][enGunAnim_Num];//銃ごとの撃つ・リロードのアニメ
 	float m_recoil = 0.0f;
-
-	FontRender m_retryText;
 
 	PlayerHUD m_hud;//HPと武器のUI
 };

@@ -1,8 +1,14 @@
 #include "stdafx.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "SoundManager.h"
+#include "GameSetting.h"
 
 namespace {
+	//始まったときの位置と向き（cave_arena_layout_k2.jsonのプレイヤーの出現位置）
+	const Vector3 PLAYER_START_POS = { 0.0f, 0.0f, 2200.0f };
+	const float PLAYER_START_YAW = Math::PI;//-Zの方（ボスがいる真ん中の方）を向く
+
 	//Playerの動き
 	const float EYE_HEIGHT = 160.0f;//目の高さ
 	const float MOVE_SPEED = 250.0f;//移動速度
@@ -25,18 +31,48 @@ namespace {
 		int magazine;//マガジンの大きさ
 		float reloadTime;//リロード時間（秒）
 		float range;//射程
+		float coreDamageRate;//ボスのコアに当てたときのダメージの倍率
 	};
 
 	const int WEAPON_NUM = 3;
 	const WeaponData WEAPONS[WEAPON_NUM] = {
-		{L"RIFLE",0.10f,9,1,0.01f,30,1.5f,1500.0f},
-		{L"SHOTGUN",0.80f,9,8,0.08f,6,2.5f,800.0f},
-		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f,8000.0f},
+		{L"RIFLE",0.10f,9,1,0.01f,30,1.5f,1500.0f,1.0f},
+		{L"SHOTGUN",0.80f,9,8,0.08f,6,2.5f,800.0f,0.9f},//8発まとめて当たりやすいので少し下げる
+		{L"SNIPER",1.50f,100,1,0.00f,5,2.0f,8000.0f,1.5f},//小さいコアを狙い撃つので上げる
 	};
 
 	//-1.0~1.0のランダムな値
 	float RandomSigned() {
 		return(static_cast<float>(rand()) / RAND_MAX) * 2.0f - 1.0f;
+	}
+
+	//壁・床だけに当たるレイの結果（キャラクターの当たり判定のカプセルは通り抜ける）
+	//エンジンのRayTestはボスのカプセルにも当たってしまい、カプセルの中にあるコアに弾が届かなかったので自分で作る
+	struct StageRayResultCallback : public btCollisionWorld::ClosestRayResultCallback
+	{
+		StageRayResultCallback(const btVector3& from, const btVector3& to)
+			: btCollisionWorld::ClosestRayResultCallback(from, to) {}
+
+		bool needsCollision(btBroadphaseProxy* proxy) const override {
+			const btCollisionObject* object = static_cast<const btCollisionObject*>(proxy->m_clientObject);
+			if (object->getUserIndex() == enCollisionAttr_Character) {
+				return false;//キャラクターは無視する（敵の当たり判定はIntersectRayでする）
+			}
+			return btCollisionWorld::ClosestRayResultCallback::needsCollision(proxy);
+		}
+	};
+
+	//壁・床までレイを飛ばして、一番近い当たった場所を調べる
+	bool RayTestStage(const Vector3& rayStart, const Vector3& rayEnd, Vector3& hitPos) {
+		btVector3 start(rayStart.x, rayStart.y, rayStart.z);
+		btVector3 end(rayEnd.x, rayEnd.y, rayEnd.z);
+		StageRayResultCallback callback(start, end);
+		PhysicsWorld::GetInstance()->GetDynamicWorld()->rayTest(start, end, callback);
+		if (!callback.hasHit()) {
+			return false;
+		}
+		hitPos.Lerp(callback.m_closestHitFraction, rayStart, rayEnd);
+		return true;
 	}
 
 
@@ -48,6 +84,12 @@ namespace {
 	//const float GUN_MODEL_YAW_DEG = -90.0f;//モデルの向きの修正
 	const float GUN_SCALE = 0.7f;//銃の大きさ（新モデルはスケール1で長さ約110〜160あるので小さくする）
 	const float GUN_MODEL_YAW_DEG = 0.0f;//モデルの向きの修正（新モデルは最初から銃口が+Zを向いているので回さない）
+	//銃のモデルの中の銃口の位置（スケール1のとき。右・上・前）。モデルの一番前の頂点から測った
+	const Vector3 GUN_MUZZLE_LOCAL[3] = {
+		{ 0.3f, 5.8f, 64.6f },//ライフル
+		{ 0.1f, 1.0f, 74.4f },//ショットガン
+		{ 0.1f, 5.0f, 94.7f },//スナイパー
+	};
 	const float GUN_RECOIL_DISTANCE = 8.0f;
 	const float GUN_RECOIL_RECOVER = 12.0f;
 
@@ -74,6 +116,13 @@ namespace {
 		"Assets/modelData/weapon/shotgun/weapon_shotgun_reload.tka",
 		"Assets/modelData/weapon/sniper/weapon_sniper_reload.tka",
 	};
+
+
+	//武器ごとの効果音（撃つ音は「1」から3種類並んでいるので、ランダムで1つ選ぶ）
+	const EnSE GUN_FIRE_SE_FIRST[3] = { enSE_AssaultFire1, enSE_ShotgunFire1, enSE_SniperFire1 };
+	const EnSE GUN_RELOAD_SE[3] = { enSE_AssaultReload, enSE_ShotgunReload, enSE_SniperReload };
+	const int GUN_FIRE_SE_NUM = 3;
+	const float GUN_FIRE_SE_VOLUME = 1.05f;//撃つ音の大きさ（0.7だと小さかったので1.5倍）
 
 
 	//視点操作の調整
@@ -125,7 +174,7 @@ namespace {
 	//ダッシュ
 	const float DASH_SPEED = 1500.0f;//ダッシュ中の速さ
 	const float DASH_TIME = 0.15f;//ダッシュが続く時間
-	const float DASH_COOLDOWN = 0.8f;//ダッシュのCD
+	const float DASH_COOLDOWN = 0.6f;//ダッシュのCD
 
 	//UIの位置と大きさ
 	const float HP_BAR_LEFT_X = -600.0f;
@@ -134,13 +183,32 @@ namespace {
 	const float HP_BAR_H = 20.0f;
 	const float DASH_BAR_Y = -320.0f;
 	const float DASH_BAR_H = 10.0f;
+
+	//倒れたときのカメラ（体はないので、カメラの高さと傾きだけで倒れたように見せる）
+	const float DOWN_KNEEL_TIME = 0.45f;//ひざをつくまでの時間
+	const float DOWN_KNEEL_WAIT = 0.35f;//ひざをついたまま止まる時間
+	const float DOWN_FALL_TIME = 0.55f;//横に倒れるまでの時間
+	const float DOWN_FALL_START = DOWN_KNEEL_TIME + DOWN_KNEEL_WAIT;//倒れ始める時間
+	const float DOWN_FALL_END = DOWN_FALL_START + DOWN_FALL_TIME;//地面に着く時間
+	const float DOWN_BOUNCE_TIME = 0.3f;//地面に着いたときの小さな跳ね返り
+	const float DOWN_BOUNCE_HEIGHT = 8.0f;
+	const float KNEEL_EYE_HEIGHT = 90.0f;//ひざをついたときの目の高さ
+	const float GROUND_EYE_HEIGHT = 22.0f;//地面に倒れたときの目の高さ
+	const float KNEEL_PITCH = Math::DegToRad(-20.0f);//ひざをついたときは少し下を見る
+	const float GROUND_PITCH = Math::DegToRad(-3.0f);//倒れたら地面すれすれを見る
+	const float KNEEL_ROLL = Math::DegToRad(6.0f);//ひざをついたときの少しの傾き
+	const float GROUND_ROLL = Math::DegToRad(80.0f);//倒れたときの傾き（ほぼ真横）
+	const float DOWN_SIDE_SHIFT = 40.0f;//倒れる方向へ頭がずれる距離
+	const float DOWN_FADE_START = DOWN_FALL_END + 1.2f;//倒れたまま少し待ってから暗くする
+	const float DOWN_FADE_TIME = 1.0f;//真っ暗になるまでの時間
 }
 
 
 
 bool Player::Start() {
-	//Player
-	m_position = Vector3(0.0f, 0.0f, 0.0f);
+	//Player（マップの入口側から始めて、ボス（真ん中）の方を向く）
+	m_position = PLAYER_START_POS;
+	m_yaw = PLAYER_START_YAW;
 
 	//キャラコンの初期化
 	m_charaCon.Init(25.0f, 120.0f, m_position);
@@ -148,6 +216,8 @@ bool Player::Start() {
 	//近いものが見切れないように近平面を小さくする
 	g_camera3D->SetNear(1.0f);
 	g_camera3D->SetFar(10000.0f);
+	//前のゲームで倒れてカメラが傾いたままなので、まっすぐに戻す
+	g_camera3D->SetUp(Vector3(0.0f, 1.0f, 0.0f));
 
 	//初期体力の代入
 	m_hp = PLAYER_MAX_HP;
@@ -159,16 +229,9 @@ bool Player::Start() {
 	m_crosshair.SetPosition(Vector3(0.0f, 0.0f, 0.0f));
 	m_crosshair.Update();
 
-	m_hitText.SetText(L"HIT");
-	m_hitText.SetPosition(40.0f, -30.0f, 0.0f);
-	m_hitText.SetColor(1.0f, 0.2f, 0.2f, 1.0f);
-
-
-	//古いUI（PlayerHUDに置き換え）
-	//m_weaponText.SetText(WEAPONS[m_weaponNo].name);
-	//m_weaponText.SetPosition(300.0f, -300.0f, 0.0f);
-
 	m_bulletManager.Init();
+	m_hitEffect.Init();
+	m_muzzleFlash.Init();
 
 	InitGunModel();
 
@@ -177,7 +240,6 @@ bool Player::Start() {
 		m_ammo[i] = WEAPONS[i].magazine;
 	}
 
-	//m_ammoText.SetPosition(300.0f, -340.0f, 0.0f);//武器名の下
 	UpdateAmmoText();
 
 	m_hud.Init();
@@ -218,26 +280,17 @@ void Player::Update() {
 		m_ammo[m_weaponNo], WEAPONS[m_weaponNo].magazine, m_isReloading);
 
 	m_bulletManager.Update();
-	//体力が０ならここから先はなし
+	m_hitEffect.Update();
+	//体力が０なら倒れる演出だけして、ここから先はなし
 	if (IsDown()) {
+		m_downTimer += dt;
+		UpdateDownCamera();
 		return;
 	}
-
-	/*if (g_pad[0]->IsTrigger(enButtonY)) {
-		TakeDamage(20);
-	}*/
 
 	//順番が大事:向きを決める->その向きで移動->最後にカメラへ反映
 	Look();
 	UpdateDash();
-
-	//古いダッシュバー（PlayerHUDに置き換え）
-	/*float dashRate = 1.0f - m_dashCooldown / DASH_COOLDOWN;
-	if (dashRate < 0.0f) {
-		dashRate = 0.0f;
-	}
-	m_dashBar.SetScale(Vector3(dashRate, 1.0f, 1.0f));
-	m_dashBar.Update();*/
 
 	Move();
 	UpdateCamera();
@@ -249,13 +302,15 @@ void Player::Update() {
 
 	//Gun
 	m_fireTimer -= dt;
-	m_hitTimer -= dt;
 
 	//右トリガーを押している間、一定間隔で撃つ
 	if (g_pad[0]->IsPress(enButtonRB2) && m_fireTimer <= 0.0f && !m_isReloading) {
 		if (m_ammo[m_weaponNo] > 0) {
 			Fire();
 			PlayGunAnim(enGunAnim_Fire);
+			//毎回同じ音だと単調なので、3種類からランダムに鳴らす
+			EnSE fireSE = static_cast<EnSE>(GUN_FIRE_SE_FIRST[m_weaponNo] + rand() % GUN_FIRE_SE_NUM);
+			SoundManager::PlaySE(fireSE, GUN_FIRE_SE_VOLUME);
 			m_recoil = 1.0f;
 			m_ammo[m_weaponNo]--;//１発消費
 			m_fireTimer = WEAPONS[m_weaponNo].fireInterval;
@@ -268,14 +323,10 @@ void Player::Update() {
 		else {
 			StartReload();
 		}
-		
-		/*Fire();
-		m_fireTimer = WEAPONS[m_weaponNo].fireInterval;*/
-		//m_fireTimer = FIRE_INTERVAL;
 	}
 
-
-
+	//銃口の光を、今の銃口に合わせる（撃った後に呼ぶので、撃ったフレームから光る）
+	m_muzzleFlash.Update(m_muzzlePos, m_lookDir);
 }
 
 void Player::Look() {
@@ -291,10 +342,6 @@ void Player::Look() {
 
 	m_yaw += stickX * LOOK_SPEED * dt;
 	m_pitch += stickY * LOOK_SPEED * dt;
-
-
-	//m_yaw += g_pad[0]->GetRStickXF() * LOOK_SPEED * dt;
-	//m_pitch += g_pad[0]->GetRStickYF() * LOOK_SPEED * dt;
 
 	//真上・ましたを向いてひっくり返らないように制限
 	const float limit = Math::DegToRad(PITCH_LIMIT);
@@ -349,6 +396,65 @@ void Player::UpdateCamera() {
 	g_camera3D->SetTarget(m_eyePos + m_lookDir);
 }
 
+void Player::UpdateDownCamera() {
+	float t = m_downTimer;
+
+	//1.ひざをつく：目の高さが下がって、少し下を向く（最初は速く、最後はゆっくり）
+	float kneelRate = t / DOWN_KNEEL_TIME;
+	if (kneelRate > 1.0f) { kneelRate = 1.0f; }
+	kneelRate = 1.0f - (1.0f - kneelRate) * (1.0f - kneelRate);
+
+	float eyeHeight = EYE_HEIGHT + (KNEEL_EYE_HEIGHT - EYE_HEIGHT) * kneelRate;
+	float pitch = m_downStartPitch + (KNEEL_PITCH - m_downStartPitch) * kneelRate;
+	float roll = KNEEL_ROLL * kneelRate;
+	float sideShift = 0.0f;
+
+	//2.横に倒れる：だんだん速く倒れる（重力で倒れる感じ）
+	if (t > DOWN_FALL_START) {
+		float fallRate = (t - DOWN_FALL_START) / DOWN_FALL_TIME;
+		if (fallRate > 1.0f) { fallRate = 1.0f; }
+		fallRate = fallRate * fallRate;
+
+		eyeHeight = KNEEL_EYE_HEIGHT + (GROUND_EYE_HEIGHT - KNEEL_EYE_HEIGHT) * fallRate;
+		pitch = KNEEL_PITCH + (GROUND_PITCH - KNEEL_PITCH) * fallRate;
+		roll = KNEEL_ROLL + (GROUND_ROLL - KNEEL_ROLL) * fallRate;
+		sideShift = DOWN_SIDE_SHIFT * fallRate;
+	}
+
+	//3.地面に着いたら、小さく1回跳ね返る
+	if (t > DOWN_FALL_END && t < DOWN_FALL_END + DOWN_BOUNCE_TIME) {
+		float bounceRate = (t - DOWN_FALL_END) / DOWN_BOUNCE_TIME;
+		eyeHeight += sinf(bounceRate * Math::PI) * DOWN_BOUNCE_HEIGHT;
+	}
+
+	//角度から向きを計算（UpdateCameraと同じ）
+	m_lookDir.x = cosf(pitch) * sinf(m_yaw);
+	m_lookDir.y = sinf(pitch);
+	m_lookDir.z = cosf(pitch) * cosf(m_yaw);
+	Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
+	Vector3 up(-sinf(pitch) * sinf(m_yaw), cosf(pitch), -sinf(pitch) * cosf(m_yaw));
+
+	//カメラの「上」を右へ傾ける＝画面が横に倒れる（頭も右へずれる）
+	Vector3 rollUp = up * cosf(roll) + right * sinf(roll);
+
+	m_eyePos = m_position + right * sideShift;
+	m_eyePos.y += eyeHeight;
+	g_camera3D->SetPosition(m_eyePos);
+	g_camera3D->SetTarget(m_eyePos + m_lookDir);
+	g_camera3D->SetUp(rollUp);
+
+	//倒れたまま少し待ってから、画面を黒くしていく
+	float fadeRate = (t - DOWN_FADE_START) / DOWN_FADE_TIME;
+	if (fadeRate < 0.0f) { fadeRate = 0.0f; }
+	if (fadeRate > 1.0f) { fadeRate = 1.0f; }
+	m_fadeSprite.SetMulColor(Vector4(0.0f, 0.0f, 0.0f, fadeRate));
+	m_fadeSprite.Update();
+}
+
+bool Player::IsGameOverReady() const {
+	return IsDown() && m_downTimer >= DOWN_FADE_START + DOWN_FADE_TIME;
+}
+
 void Player::Fire() {
 
 	const WeaponData& weapon = WEAPONS[m_weaponNo];
@@ -366,6 +472,8 @@ void Player::Fire() {
 		FireRay(dir);
 	}
 
+	//銃口の光と煙・火花（弾の数に関係なく1回）
+	m_muzzleFlash.Play(m_muzzlePos, m_lookDir, m_weaponNo);
 }
 
 void Player::FireRay(const Vector3& dir) {
@@ -374,8 +482,10 @@ void Player::FireRay(const Vector3& dir) {
 	Vector3 rayStart = m_eyePos + dir * RAY_OFFSET;
 	Vector3 rayEnd = m_eyePos + dir * wallDist;
 	Vector3 hitPos;
-	if (PhysicsWorld::GetInstance()->RayTest(rayStart, rayEnd, hitPos)) {
+	bool isWallHit = false;
+	if (RayTestStage(rayStart, rayEnd, hitPos)) {
 		wallDist = (hitPos - m_eyePos).Length();
+		isWallHit = true;
 	}
 
 	//２．的の中で、一番近くて、壁より手前の物を探す
@@ -400,24 +510,33 @@ void Player::FireRay(const Vector3& dir) {
 
 	//３．当たったらダメージ
 	if (nearest != nullptr) {
-		//nearest->TakeDamage(FIRE_DAMAGE);
+		//当たった場所にエフェクトを出す（敵の体なら血、コアなら紫のかけら）
+		//コアは戦闘中でも紫にしたいので、コアの球に当たったかを別に調べる
+		//（ダメージでコアが壊れると判定できなくなるので、ダメージより先に調べる）
+		HitEffectManager::EnHitType hitType = HitEffectManager::enHitType_Flesh;
+		float effectDist = nearestDist;
+		float coreDist = 0.0f;
+		if (nearest->IntersectCore(m_eyePos, dir, coreDist) && coreDist < wallDist) {
+			hitType = HitEffectManager::enHitType_Core;
+			effectDist = coreDist;
+		}
 
-		nearest->TakeDamage(WEAPONS[m_weaponNo].damage,nearestPartRate);
-		m_hitTimer = 0.2f;
+		//ボスのコアに当てたときは、武器ごとの倍率をかける（スナイパーは高く、ショットガンは低く）
+		float rate = nearestPartRate;
+		if (nearest->IsCoreExposed()) {
+			rate *= WEAPONS[m_weaponNo].coreDamageRate;
+		}
+		nearest->TakeDamage(WEAPONS[m_weaponNo].damage, rate);
+		m_hitEffect.Play(hitType, m_eyePos + dir * effectDist, dir, effectDist);
+	}
+	else if (isWallHit) {
+		//敵に当たらず壁や床に当たったときは、石の火花を出す
+		m_hitEffect.Play(HitEffectManager::enHitType_Stone, hitPos, dir, wallDist);
 	}
 
-	//４．見た目の玉を飛ばす
-	//Vector3 end = m_eyePos + dir * nearestDist;
-
-	//重工の位置：目から少し右・下・前にずらす
-	/*Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
-	Vector3 muzzle = m_eyePos + right * 15.0f + Vector3(0.0f, -12.0f, 0.0f) + m_lookDir * 40.0f;*/
-
+	//４．見た目の弾を、銃口から当たった場所まで飛ばす
 	Vector3 end = m_eyePos + dir * nearestDist;
-	Vector3 right(cosf(m_yaw), 0.0f, -sinf(m_yaw));
-	Vector3 muzzle = m_eyePos + right * 15.0f + Vector3(0.0f, -12.0f, 0.0f) + m_lookDir * 40.0f;
-
-	m_bulletManager.Spawn(muzzle, end);
+	m_bulletManager.Spawn(m_muzzlePos, end, m_weaponNo);
 }
 
 void Player::ChangeWeapon() {
@@ -431,7 +550,6 @@ void Player::ChangeWeapon() {
 	}
 
 	if (m_weaponNo != old) {
-		//m_weaponText.SetText(WEAPONS[m_weaponNo].name);
 		m_isReloading = false;
 		UpdateAmmoText();
 	}
@@ -447,6 +565,7 @@ void Player::StartReload() {
 	m_isReloading = true;
 	m_reloadTimer = WEAPONS[m_weaponNo].reloadTime;
 	PlayGunAnim(enGunAnim_Reload);
+	SoundManager::PlaySE(GUN_RELOAD_SE[m_weaponNo]);
 	UpdateAmmoText();
 }
 
@@ -481,53 +600,19 @@ void Player::UpdateReload() {
 }
 
 void Player::UpdateAmmoText() {
-	//古い弾数表示（PlayerHUDが毎フレーム表示するので中身は止めておく。呼んでいる所が多いので関数は残す）
-	/*wchar_t text[64];
-	if (m_isReloading) {
-		swprintf_s(text, L"RELOADING...");
-	}
-	else {
-		swprintf_s(text, L"%d/%d", m_ammo[m_weaponNo], WEAPONS[m_weaponNo].magazine);
-	}
-	m_ammoText.SetText(text);*/
+	//弾数はPlayerHUDが毎フレーム表示するので、ここでは何もしない（呼んでいる所が多いので関数は残す）
 }
 
 void Player::InitHpUI() {
-	//古い体力バー（PlayerHUDに置き換え）
-	/*m_hpBarBack.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
-	m_hpBarBack.SetPivot(Vector2(0.0f, 0.5f));//左端を基準にする
-	m_hpBarBack.SetPosition(Vector3(HP_BAR_LEFT_X, HP_BAR_Y, 0.0f));
-	m_hpBarBack.SetMulColor(Vector4(0.2f, 0.2f, 0.2f, 1.0f));//色の設定
-	m_hpBarBack.Update();
-
-	m_hpBar.Init("Assets/sprite/hpbar.dds", HP_BAR_W, HP_BAR_H);
-	m_hpBar.SetPivot(Vector2(0.0f, 0.5f));
-	m_hpBar.SetPosition(Vector3(HP_BAR_LEFT_X, HP_BAR_Y, 0.0f));
-	m_hpBar.SetMulColor(Vector4(0.2f, 0.9f, 0.3f, 1.0f));
-	m_hpBar.Update();
-
-	m_dashBar.Init("Assets/sprite/hpbar.dds", HP_BAR_W, DASH_BAR_H);
-	m_dashBar.SetPivot(Vector2(0.0f, 0.5f));
-	m_dashBar.SetPosition(Vector3(HP_BAR_LEFT_X, DASH_BAR_Y, 0.0f));
-	m_dashBar.SetMulColor(Vector4(0.3f, 0.7f, 1.0f, 1.0f));
-	m_dashBar.Update();
-
-	m_hpText.SetPosition(HP_BAR_LEFT_X, HP_BAR_Y + 30.0f, 0.0f);
-	m_hpText.SetPivot(0.0f, 0.5f);*/
-
+	//ダメージを受けたときの赤い画面（最初は透明）
 	m_damageFlash.Init("Assets/sprite/hpbar.dds", 1920.0f, 1080.0f);
 	m_damageFlash.SetMulColor(Vector4(1.0f, 0.0f, 0.0f, 0.0f));
 	m_damageFlash.Update();
 
-	m_gameOverText.SetText(L"GAME OVER");
-	//文字は左上が基準なので、幅の半分だけ左にずらして中央にする（幅203×拡大2）
-	m_gameOverText.SetPosition(-203.0f, 87.0f, 0.0f);
-	m_gameOverText.SetScale(2.0f);
-	m_gameOverText.SetColor(1.0f, 0.1f, 0.1f, 1.0f);
-
-	m_retryText.SetText(L"A : RETRY   B : TITLE");
-	m_retryText.SetPosition(-233.0f, -31.0f, 0.0f);//幅467、高さ37
-	m_retryText.SetColor(1.0f, 1.0f, 1.0f, 1.0f);
+	//倒れたあと画面を暗くする黒（最初は透明）
+	m_fadeSprite.Init("Assets/sprite/hpbar.dds", 1920.0f, 1080.0f);
+	m_fadeSprite.SetMulColor(Vector4(0.0f, 0.0f, 0.0f, 0.0f));
+	m_fadeSprite.Update();
 
 	UpdateHpUI();
 }
@@ -582,6 +667,11 @@ void Player::TakeDamage(int damage) {
 	if (m_hp < 0) {
 		m_hp = 0;
 	}
+	//倒れた瞬間：倒れる演出を最初から始める
+	if (IsDown()) {
+		m_downTimer = 0.0f;
+		m_downStartPitch = m_pitch;
+	}
 
 	m_invincibleTimer = DAMAGE_INVINCIBLE_TIME;
 	m_flashAlpha = 0.6f;
@@ -589,15 +679,21 @@ void Player::TakeDamage(int damage) {
 	m_hud.OnDamaged();//赤いダメージ跡を残す（無敵などでreturnした時は呼ばれない）
 }
 
-void Player::UpdateHpUI() {
-	//古い体力バー（PlayerHUDが毎フレーム表示するので中身は止めておく）
-	/*float rate = static_cast<float>(m_hp) / static_cast<float>(PLAYER_MAX_HP);
-	m_hpBar.SetScale(Vector3(rate, 1.0f, 1.0f));
-	m_hpBar.Update();
+void Player::Kill() {
+	if (IsDown()) {
+		return;
+	}
+	//無敵時間もダッシュも関係なく、体力を0にする
+	m_hp = 0;
+	m_downTimer = 0.0f;
+	m_downStartPitch = m_pitch;
+	m_flashAlpha = 0.6f;
+	UpdateHpUI();
+	m_hud.OnDamaged();
+}
 
-	wchar_t text[32];
-	swprintf_s(text, L"HP%d/%d", m_hp, PLAYER_MAX_HP);
-	m_hpText.SetText(text);*/
+void Player::UpdateHpUI() {
+	//体力はPlayerHUDが毎フレーム表示するので、ここでは何もしない
 }
 
 void Player::InitGunModel() {
@@ -608,7 +704,6 @@ void Player::InitGunModel() {
 		m_gunAnimClips[i][enGunAnim_Reload].Load(GUN_RELOAD_ANIM_PATHS[i]);
 		m_gunAnimClips[i][enGunAnim_Reload].SetLoopFlag(false);
 
-		//m_gunModel[i].Init(GUN_MODEL_PATHS[i]);
 		m_gunModel[i].Init(GUN_MODEL_PATHS[i], m_gunAnimClips[i], enGunAnim_Num);
 		m_gunModel[i].SetShadowCasterFlag(false);
 		m_gunModel[i].SetScale(GUN_SCALE, GUN_SCALE, GUN_SCALE);
@@ -647,6 +742,13 @@ void Player::UpdateGunModel() {
 	m_gunModel[m_weaponNo].SetRotation(qRot);
 	m_gunModel[m_weaponNo].Update();
 
+	//銃口の位置：銃の位置から、銃の右・上・前の向きに、モデルの中の銃口の位置だけずらす
+	const Vector3& muzzle = GUN_MUZZLE_LOCAL[m_weaponNo];
+	m_muzzlePos = gunPos
+		+ right * (muzzle.x * GUN_SCALE)
+		+ up * (muzzle.y * GUN_SCALE)
+		+ m_lookDir * (muzzle.z * GUN_SCALE);
+
 	//持っていない銃もUpdateしてアニメを進めておく
 	//（進めないと、リロード途中で持ち替えた銃に戻したとき、途中から続きが流れてしまう）
 	for (int i = 0;i < 3;i++) {
@@ -659,34 +761,25 @@ void Player::UpdateGunModel() {
 
 
 void Player::Render(RenderContext& rc) {
-	//m_damageFlash.Draw(rc);//HUDの上に重ねたいので、HUDのあとに移動
-	m_crosshair.Draw(rc);
-	//m_weaponText.Draw(rc);
-	//m_ammoText.Draw(rc);
-	if (m_hitTimer > 0.0f) {
-		m_hitText.Draw(rc);
+	//倒れている間は照準・HUD・銃を消して、倒れる演出だけを見せる
+	//撮影でUIを消しているときも出さない（GameSetting.h）
+	if (!IsDown() && IS_SHOW_GAME_UI) {
+		m_crosshair.Draw(rc);
+		m_hud.Render(rc);
 	}
-
-	//体力とダッシュ（古いUI。PlayerHUDに置き換え）
-	//m_hpBarBack.Draw(rc);
-	//m_hpBar.Draw(rc);
-	//m_dashBar.Draw(rc);
-	//m_hpText.Draw(rc);
-	m_hud.Render(rc);
 
 	//赤い画面はHUDのあとに描く（あとに描いたものが上に重なる）
-	//→ゲームオーバーの薄い赤がHUDの上にかかり、その上に文字が出る
 	m_damageFlash.Draw(rc);
 
-	if (IsDown()) {
-		m_gameOverText.Draw(rc);
-		m_retryText.Draw(rc);
-	}
-
 	m_bulletManager.Render(rc);
+	m_hitEffect.Render(rc);
 
 	if (!IsDown()) {
 		m_gunModel[m_weaponNo].Draw(rc);
+		m_muzzleFlash.Render(rc);
 	}
-	
+
+	//黒は一番最後に描いて、全部の上にかぶせる
+	m_fadeSprite.Draw(rc);
+
 }

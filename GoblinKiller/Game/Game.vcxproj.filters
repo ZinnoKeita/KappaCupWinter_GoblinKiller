@@ -67,6 +67,12 @@
     <Filter Include="prompt\BOSS\BossSkills\Tornado">
       <UniqueIdentifier>{37fe39fa-d86a-4cb5-a940-d290170fafad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="prompt\BOSS\BossSkills\Charge">
+      <UniqueIdentifier>{8c2d4f6a-3b1e-4e7a-9d55-2f0c6a1b7e93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="prompt\BOSS\Effect">
+      <UniqueIdentifier>{21e65dd0-6e23-458c-95ee-30eed2167602}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="stdafx.cpp" />
@@ -75,6 +81,9 @@
       <Filter>system</Filter>
     </ClCompile>
     <ClCompile Include="Target.cpp" />
+    <ClCompile Include="MuzzleFlash.cpp">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClCompile>
     <ClCompile Include="BulletManager.cpp">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClCompile>
@@ -120,6 +129,24 @@
     <ClCompile Include="Title.cpp">
       <Filter>prompt\Game\outGame</Filter>
     </ClCompile>
+    <ClCompile Include="GameOver.cpp">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClCompile>
+    <ClCompile Include="ArenaObstacles.cpp">
+      <Filter>prompt\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CaveLighting.cpp">
+      <Filter>prompt\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="HitEffectManager.cpp">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClCompile>
+    <ClCompile Include="Fade.cpp">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundManager.cpp">
+      <Filter>prompt\Game</Filter>
+    </ClCompile>
     <ClCompile Include="Bullet.cpp">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClCompile>
@@ -133,8 +160,17 @@
     <ClCompile Include="BossSkill_Tornado.cpp">
       <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
     </ClCompile>
+    <ClCompile Include="BossSkill_Charge.cpp">
+      <Filter>prompt\BOSS\BossSkills\Charge</Filter>
+    </ClCompile>
     <ClCompile Include="TornadoManager.cpp">
       <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClCompile>
+    <ClCompile Include="EffectModel.cpp">
+      <Filter>prompt\BOSS\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="StaffChargeEffect.cpp">
+      <Filter>prompt\BOSS\Effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -143,6 +179,9 @@
       <Filter>system</Filter>
     </ClInclude>
     <ClInclude Include="Target.h" />
+    <ClInclude Include="MuzzleFlash.h">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClInclude>
     <ClInclude Include="BulletManager.h">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClInclude>
@@ -167,6 +206,7 @@
     <ClInclude Include="EnemyManager.h">
       <Filter>prompt\Enemys\Manager\EnemyManager</Filter>
     </ClInclude>
+    <ClInclude Include="GameSetting.h" />
     <ClInclude Include="Boss.h">
       <Filter>prompt\BOSS\Boss</Filter>
     </ClInclude>
@@ -188,6 +228,24 @@
     <ClInclude Include="Title.h">
       <Filter>prompt\Game\outGame</Filter>
     </ClInclude>
+    <ClInclude Include="GameOver.h">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClInclude>
+    <ClInclude Include="ArenaObstacles.h">
+      <Filter>prompt\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CaveLighting.h">
+      <Filter>prompt\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="HitEffectManager.h">
+      <Filter>prompt\Player\BulletManager</Filter>
+    </ClInclude>
+    <ClInclude Include="Fade.h">
+      <Filter>prompt\Game\outGame</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundManager.h">
+      <Filter>prompt\Game</Filter>
+    </ClInclude>
     <ClInclude Include="Bullet.h">
       <Filter>prompt\Player\BulletManager</Filter>
     </ClInclude>
@@ -201,8 +259,17 @@
     <ClInclude Include="BossSkill_Tornado.h">
       <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
     </ClInclude>
+    <ClInclude Include="BossSkill_Charge.h">
+      <Filter>prompt\BOSS\BossSkills\Charge</Filter>
+    </ClInclude>
     <ClInclude Include="TornadoManager.h">
       <Filter>prompt\BOSS\BossSkills\Tornado</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectModel.h">
+      <Filter>prompt\BOSS\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="StaffChargeEffect.h">
+      <Filter>prompt\BOSS\Effect</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

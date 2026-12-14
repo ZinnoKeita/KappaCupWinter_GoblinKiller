@@ -3,7 +3,7 @@
 #include "Player.h"
 
 void MeleeEnemy::InitStatus() {
-	m_maxHp = 200;
+	m_maxHp = 60;
 	m_damageRate = 1.0f;
 
 	//モデル（高さ約145）に合わせた当たり判定
@@ -28,12 +28,6 @@ void MeleeEnemy::InitStatus() {
 
 	m_colliderRadius = 40.0f;
 	m_colliderHeight = 64.0f;
-
-	//m_modelPath = "Assets/modelData/Enemy/midoenemy.tkm";
-
-	//m_modelScale = Vector3(1.8f, 1.8f, 1.8f);
-	//m_boxCenterHeight *= 1.9f;
-
 }
 
 void MeleeEnemy::OnSpawn() {
@@ -74,7 +68,6 @@ void MeleeEnemy::UpdateAI() {
 }
 
 void MeleeEnemy::Chase() {
-	//float dt = g_gameTime->GetFrameDeltaTime();
 	PlayAnim(enAnimClip_Walk);
 
 	Vector3 toPlayer = m_player->GetPosition() - m_position;
@@ -93,7 +86,6 @@ void MeleeEnemy::Chase() {
 		m_enemyState = enState_Windup;
 		return;
 	}
-	//m_position += dir * (m_speed * dt);キャラコンに変更
 	MoveWithCollision(dir * m_speed);
 	
 }

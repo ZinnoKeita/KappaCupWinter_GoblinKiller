@@ -85,7 +85,6 @@ void RangedEnemy::UpdateAI() {
 void RangedEnemy::Approach() {
 
 	PlayAnim(enAnimClip_Walk);
-	//float dt = g_gameTime->GetFrameDeltaTime();
 
 	Vector3 ToPlayer = m_player->GetPosition() - m_position;
 	ToPlayer.y = 0.0f;
@@ -102,7 +101,6 @@ void RangedEnemy::Approach() {
 		m_enemyState = enState_Aim;
 		return;
 	}
-	//m_position += dir * (dt * m_speed);キャラコンに変更
 	MoveWithCollision(dir * m_speed);
 }
 

@@ -259,7 +259,6 @@ void PlayerHUD::Render(RenderContext& rc) {
 	else {
 		m_hpFillNormal.Draw(rc);
 	}
-	//m_dashBar.Draw(rc);//ダッシュのクールタイムは表示しない
 	m_hpText.Draw(rc);
 	m_hpMaxText.Draw(rc);
 
